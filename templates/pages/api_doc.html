@@ -125,7 +125,7 @@ v1 說明移到 pages/api_doc_v1.html（/api/doc/v1），8.2 移除 v1 時一起
                                 <p>{% trans '取得未模糊化之限制型資料需申請 API 金鑰，並以 HTTP Header 傳遞：' %}</p>
                                 <div class="gray-box"><pre><code>Authorization: Bearer &lt;API_KEY&gt;</code></pre></div>
                                 <div class="api-note">
-                                    <p>{% trans 'v1 原以查詢參數 <code>apikey</code> 傳遞，v2 改為 Header，避免金鑰出現於網址、日誌與快取；v2 帶 <code>apikey</code> 參數會回 400。未帶金鑰者僅能取得模糊化後之資料；金鑰無效或格式不是 Bearer 時回 401。' %}</p>
+                                    <p>{% trans 'v1 原以查詢參數 <code>apikey</code> 傳遞，v2 改為 Header；v2 帶 <code>apikey</code> 參數會回 400。未帶金鑰者僅能取得模糊化後之資料；金鑰無效或格式不是 Bearer 時回 401。' %}</p>
                                 </div>
                             </div>
                             <div class="green_title">
@@ -141,9 +141,6 @@ v1 說明移到 pages/api_doc_v1.html（/api/doc/v1），8.2 移除 v1 時一起
                             </div>
                             <div class="mb_scroll">
                                 {% include 'pages/api_doc_fields.html' with fields=occurrence_fields %}
-                                <div class="api-note">
-                                    <p>{% trans '每筆資料皆回傳上列全部欄位，無資料的欄位值為 <code>null</code>。' %}</p>
-                                </div>
                             </div>
                         </div>
 
@@ -321,7 +318,7 @@ v1 說明移到 pages/api_doc_v1.html（/api/doc/v1），8.2 移除 v1 時一起
                                     </tr>
                                     <tr>
                                         <td>400</td>
-                                        <td>{% trans '輸入的請求無效：參數值不符合格式或控制詞彙（例如日期格式錯誤、類群名稱不存在），<code>status.message</code> 會指出是哪個參數。' %}</td>
+                                        <td>{% trans '輸入的請求無效：參數值不合法（例如日期格式錯誤、類群名稱不存在、座標或 WKT 格式錯誤）一律回 400，<code>status.message</code> 會寫出參數名稱。' %}</td>
                                     </tr>
                                     <tr>
                                         <td>401</td>
@@ -355,7 +352,7 @@ v1 說明移到 pages/api_doc_v1.html（/api/doc/v1），8.2 移除 v1 時一起
                                 <h4 id="vocab-taxonRank">{% trans '鑑定層級 taxonRank' %}</h4>
                             </div>
                             <div class="mb_scroll">
-                                <p class="marb_10">{% trans '採用臺灣物種名錄（TaiCOL）的分類位階，依階層分組（點選展開）。' %}</p>
+                                <p class="marb_10">{% trans '採用<a class="col_blue" href="https://taicol.tw" target="_blank">臺灣物種名錄（TaiCOL）</a>的分類位階，依階層分組（點選展開）。' %}</p>
                                 {% for label, items in taxon_rank_groups %}
                                 <details class="rank-group">
                                     <summary>{{ label }}</summary>

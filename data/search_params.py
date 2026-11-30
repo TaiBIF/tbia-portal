@@ -84,9 +84,9 @@ HABITAT_PARAM = {'terrestrial': 'is_terrestrial', 'freshwater': 'is_freshwater',
 
 def taxon_group_by_habitat(get):
     """11/26：回傳欄位 taxonGroupByHabitat（API v2、紀錄下載共用）。get(Solr 欄位) → 值；
-    is_* 為 true 的棲地以查詢參數的值、逗號分隔（例 terrestrial,freshwater），順序同 HABITAT_PARAM；都沒有回 None"""
+    is_* 為 true 的棲地以查詢參數的值、| 分隔（例 terrestrial|freshwater，11/30 多值統一用 |），順序同 HABITAT_PARAM；都沒有回 None"""
     vals = [p for p, f in HABITAT_PARAM.items() if str(get(f)).strip().lower() in ('true', '1')]
-    return ','.join(vals) or None
+    return '|'.join(vals) or None
 # 網站進階搜尋的鑑定層級（只列常見階層，方便使用）；API 接受 TaiCOL 全部階層（TAICOL_RANKS）
 TAXON_RANKS = ['Kingdom', 'Phylum', 'Class', 'Order', 'Family', 'Genus', 'Species', 'Infraspecies']
 

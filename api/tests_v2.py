@@ -269,7 +269,7 @@ class FormatTest(unittest.TestCase):
 
     def test_habitat(self):
         doc = {**self.DOC, 'is_marine': True, 'is_terrestrial': True, 'is_freshwater': False, 'is_brackish': [True]}
-        self.assertEqual(format_occurrence(doc, False, {})['taxonGroupByHabitat'], 'terrestrial,brackish,marine')
+        self.assertEqual(format_occurrence(doc, False, {})['taxonGroupByHabitat'], 'terrestrial|brackish|marine')
 
     def test_restricted(self):
         r = format_occurrence(self.DOC, True, {})
@@ -400,6 +400,7 @@ class FormatDatasetTest(unittest.TestCase):
         self.assertEqual(d['tbiaPartnerID'], 'p1')
         self.assertEqual(d['partnerName'], '國立臺灣博物館')
         self.assertEqual(d['datasetDateStart'], '20200102')
+        self.assertEqual(d['datasetTaxonGroup'], '鳥類|哺乳類')   # 11/30：多值用 |
         self.assertEqual(d['datasetDateEnd'], '20210304')
         self.assertIsNone(d['datasetID'])
         self.assertIsNone(d['gbifDatasetID'])

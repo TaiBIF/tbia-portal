@@ -4086,16 +4086,10 @@ msgid ""
 "<code>apikey</code> 參數會回 400。未帶金鑰者僅能取得模糊化後之資料；金鑰無效或格式不是 Bearer 時回 401。"
 msgstr ""
 "In v1 the key was sent as the <code>apikey</code> query parameter; v2 uses a"
-" header instead so that the key does not appear in URLs, logs or caches. "
+" header instead. "
 "Sending the <code>apikey</code> parameter in v2 returns 400. Requests "
 "without a key only receive generalized data; an invalid key or a non-Bearer "
 "header returns 401."
-
-#: templates/pages/api_doc.html
-msgid "每筆資料皆回傳上列全部欄位，無資料的欄位值為 <code>null</code>。"
-msgstr ""
-"Every record includes all of the fields above; fields without a value are "
-"<code>null</code>."
 
 #: templates/pages/api_doc.html
 msgid ""
@@ -4907,10 +4901,10 @@ msgstr "TBIA partner ID"
 #: api/doc_v2.py
 msgid ""
 "資料來源的TBIA夥伴單位識別碼，請見 <a class=\"col_blue\" href=\"#partner-area\">Partner "
-"API</a>；GBIF 資料為 <code>null</code>。"
+"API</a>。"
 msgstr ""
 "TBIA partner ID of the data source; see the <a class=\"col_blue\" "
-"href=\"#partner-area\">Partner API</a>. <code>null</code> for GBIF data."
+"href=\"#partner-area\">Partner API</a>."
 
 #: api/doc_v2.py
 msgid "夥伴單位名稱"
@@ -5321,10 +5315,10 @@ msgstr "Name of the dataset."
 #: api/doc_v2.py
 msgid ""
 "該資料集的TBIA夥伴單位識別碼，請見 <a class=\"col_blue\" href=\"#partner-area\">Partner "
-"API</a>；GBIF 資料集為 <code>null</code>。"
+"API</a>。"
 msgstr ""
 "TBIA partner ID of the dataset; see the <a class=\"col_blue\" "
-"href=\"#partner-area\">Partner API</a>. <code>null</code> for GBIF datasets."
+"href=\"#partner-area\">Partner API</a>."
 
 #: api/doc_v2.py
 msgid "該資料集所屬的資料庫，請見<a class=\"col_blue\" href=\"#vocab-area\">控制詞彙列表</a>。"
@@ -5766,5 +5760,393 @@ msgid "未評估（NE, Not Evaluated）"
 msgstr "Not Evaluated (NE)"
 
 # ---- 11/26 回傳欄位 taxonGroupByHabitat ----
-msgid "採用的臺灣物種名錄（TaiCOL）物種編號所對應的棲地類群，多個以逗號分隔（例：<code>terrestrial,freshwater</code>），值與查詢參數 taxonGroupByHabitat 相同，請見<a class=\"col_blue\" href=\"#vocab-area\">控制詞彙列表</a>。"
-msgstr "Habitat-based taxon groups of the TaiCOL taxon ID applied to the record, separated by commas (e.g. <code>terrestrial,freshwater</code>); same values as the taxonGroupByHabitat query parameter. See <a class=\"col_blue\" href=\"#vocab-area\">Controlled Vocabularies</a>."
+msgid "採用的臺灣物種名錄（TaiCOL）物種編號所對應的棲地類群，多個以逗號分隔（例：<code>terrestrial,freshwater</code>），請見<a class=\"col_blue\" href=\"#vocab-area\">控制詞彙列表</a>。"
+msgstr "Habitat-based taxon groups of the TaiCOL taxon ID applied to the record, separated by commas (e.g. <code>terrestrial,freshwater</code>). See <a class=\"col_blue\" href=\"#vocab-area\">Controlled Vocabularies</a>."
+
+#. ---- 11/30 API 文件文字最後確認：TaiCOL 連結、taxonGroupByHabitat
+#. 改「|」、dataGeneralizations、400 說明、界～屬說明補譯 ----
+#: api/doc_v2.py
+msgid ""
+"保留資料提供者的原始說明，並於其後補充 TBIA 依敏感層級統一模糊化公開座標的方式（例：公開座標由 TBIA 統一模糊化，取至小數點後 1 "
+"位）；兩者皆無時為空值。限制型 API 的座標為原始值，本欄內容與公開 API 相同。"
+msgstr ""
+"Keeps the original description from the data provider, followed by how TBIA "
+"generalized the public coordinates according to the sensitivity category "
+"(e.g. \"公開座標由 TBIA 統一模糊化，取至小數點後 1 位\", i.e. rounded to 1 decimal place); "
+"empty if neither applies. The restricted API returns original coordinates, "
+"and this field is the same as in the public API."
+
+#: api/doc_v2.py
+msgid ""
+"採用的<a class=\"col_blue\" href=\"https://taicol.tw\" "
+"target=\"_blank\">臺灣物種名錄（TaiCOL）</a>物種編號所對應的棲地類群，多值以「|」分隔（例：<code>terrestrial|freshwater</code>），請見<a"
+" class=\"col_blue\" href=\"#vocab-area\">控制詞彙列表</a>。"
+msgstr ""
+"Habitat-based taxon groups of the <a class=\"col_blue\" "
+"href=\"https://taicol.tw\" target=\"_blank\">Taiwan Catalogue of Life "
+"(TaiCOL)</a> taxon ID applied to the record; multiple values are separated by"
+" \"|\" (e.g. <code>terrestrial|freshwater</code>). See <a class=\"col_blue\" "
+"href=\"#vocab-area\">Controlled Vocabularies</a>."
+
+#: api/doc_v2.py
+msgid "該資料集涵蓋之物種類群，多值以「|」分隔。"
+msgstr ""
+"Taxon groups covered by the dataset; multiple values are separated by \"|\"."
+
+#: templates/pages/api_doc.html
+msgid ""
+"輸入的請求無效：參數值不合法（例如日期格式錯誤、類群名稱不存在、座標或 WKT 格式錯誤）一律回 "
+"400，<code>status.message</code> 會寫出參數名稱。"
+msgstr ""
+"Invalid request: any invalid parameter value (e.g. an invalid date, an "
+"unknown taxon group, or malformed coordinates or WKT) returns 400, and "
+"<code>status.message</code> names the parameter."
+
+#: api/doc_v2.py
+msgid ""
+"採用的臺灣物種名錄物種編號於<a class=\"col_blue\" href=\"https://taicol.tw\" "
+"target=\"_blank\">臺灣物種名錄（TaiCOL）</a>對應的「界」之科學名稱。"
+msgstr ""
+"Scientific name of the kingdom of the taxon ID in the <a class=\"col_blue\" "
+"href=\"https://taicol.tw\" target=\"_blank\">Taiwan Catalogue of Life "
+"(TaiCOL)</a>."
+
+#: api/doc_v2.py
+msgid ""
+"採用的臺灣物種名錄物種編號於<a class=\"col_blue\" href=\"https://taicol.tw\" "
+"target=\"_blank\">臺灣物種名錄（TaiCOL）</a>對應的「界」之中文名稱。"
+msgstr ""
+"Chinese name of the kingdom of the taxon ID in the <a class=\"col_blue\" "
+"href=\"https://taicol.tw\" target=\"_blank\">Taiwan Catalogue of Life "
+"(TaiCOL)</a>."
+
+#: api/doc_v2.py
+msgid ""
+"採用的臺灣物種名錄物種編號於<a class=\"col_blue\" href=\"https://taicol.tw\" "
+"target=\"_blank\">臺灣物種名錄（TaiCOL）</a>對應的「門」之科學名稱。"
+msgstr ""
+"Scientific name of the phylum of the taxon ID in the <a class=\"col_blue\" "
+"href=\"https://taicol.tw\" target=\"_blank\">Taiwan Catalogue of Life "
+"(TaiCOL)</a>."
+
+#: api/doc_v2.py
+msgid ""
+"採用的臺灣物種名錄物種編號於<a class=\"col_blue\" href=\"https://taicol.tw\" "
+"target=\"_blank\">臺灣物種名錄（TaiCOL）</a>對應的「門」之中文名稱。"
+msgstr ""
+"Chinese name of the phylum of the taxon ID in the <a class=\"col_blue\" "
+"href=\"https://taicol.tw\" target=\"_blank\">Taiwan Catalogue of Life "
+"(TaiCOL)</a>."
+
+#: api/doc_v2.py
+msgid ""
+"採用的臺灣物種名錄物種編號於<a class=\"col_blue\" href=\"https://taicol.tw\" "
+"target=\"_blank\">臺灣物種名錄（TaiCOL）</a>對應的「綱」之科學名稱。"
+msgstr ""
+"Scientific name of the class of the taxon ID in the <a class=\"col_blue\" "
+"href=\"https://taicol.tw\" target=\"_blank\">Taiwan Catalogue of Life "
+"(TaiCOL)</a>."
+
+#: api/doc_v2.py
+msgid ""
+"採用的臺灣物種名錄物種編號於<a class=\"col_blue\" href=\"https://taicol.tw\" "
+"target=\"_blank\">臺灣物種名錄（TaiCOL）</a>對應的「綱」之中文名稱。"
+msgstr ""
+"Chinese name of the class of the taxon ID in the <a class=\"col_blue\" "
+"href=\"https://taicol.tw\" target=\"_blank\">Taiwan Catalogue of Life "
+"(TaiCOL)</a>."
+
+#: api/doc_v2.py
+msgid ""
+"採用的臺灣物種名錄物種編號於<a class=\"col_blue\" href=\"https://taicol.tw\" "
+"target=\"_blank\">臺灣物種名錄（TaiCOL）</a>對應的「目」之科學名稱。"
+msgstr ""
+"Scientific name of the order of the taxon ID in the <a class=\"col_blue\" "
+"href=\"https://taicol.tw\" target=\"_blank\">Taiwan Catalogue of Life "
+"(TaiCOL)</a>."
+
+#: api/doc_v2.py
+msgid ""
+"採用的臺灣物種名錄物種編號於<a class=\"col_blue\" href=\"https://taicol.tw\" "
+"target=\"_blank\">臺灣物種名錄（TaiCOL）</a>對應的「目」之中文名稱。"
+msgstr ""
+"Chinese name of the order of the taxon ID in the <a class=\"col_blue\" "
+"href=\"https://taicol.tw\" target=\"_blank\">Taiwan Catalogue of Life "
+"(TaiCOL)</a>."
+
+#: api/doc_v2.py
+msgid ""
+"採用的臺灣物種名錄物種編號於<a class=\"col_blue\" href=\"https://taicol.tw\" "
+"target=\"_blank\">臺灣物種名錄（TaiCOL）</a>對應的「科」之科學名稱。"
+msgstr ""
+"Scientific name of the family of the taxon ID in the <a class=\"col_blue\" "
+"href=\"https://taicol.tw\" target=\"_blank\">Taiwan Catalogue of Life "
+"(TaiCOL)</a>."
+
+#: api/doc_v2.py
+msgid ""
+"採用的臺灣物種名錄物種編號於<a class=\"col_blue\" href=\"https://taicol.tw\" "
+"target=\"_blank\">臺灣物種名錄（TaiCOL）</a>對應的「科」之中文名稱。"
+msgstr ""
+"Chinese name of the family of the taxon ID in the <a class=\"col_blue\" "
+"href=\"https://taicol.tw\" target=\"_blank\">Taiwan Catalogue of Life "
+"(TaiCOL)</a>."
+
+#: api/doc_v2.py
+msgid ""
+"採用的臺灣物種名錄物種編號於<a class=\"col_blue\" href=\"https://taicol.tw\" "
+"target=\"_blank\">臺灣物種名錄（TaiCOL）</a>對應的「屬」之科學名稱。"
+msgstr ""
+"Scientific name of the genus of the taxon ID in the <a class=\"col_blue\" "
+"href=\"https://taicol.tw\" target=\"_blank\">Taiwan Catalogue of Life "
+"(TaiCOL)</a>."
+
+#: api/doc_v2.py
+msgid ""
+"採用的臺灣物種名錄物種編號於<a class=\"col_blue\" href=\"https://taicol.tw\" "
+"target=\"_blank\">臺灣物種名錄（TaiCOL）</a>對應的「屬」之中文名稱。"
+msgstr ""
+"Chinese name of the genus of the taxon ID in the <a class=\"col_blue\" "
+"href=\"https://taicol.tw\" target=\"_blank\">Taiwan Catalogue of Life "
+"(TaiCOL)</a>."
+
+#: api/doc_v2.py
+msgid ""
+"取得指定<a class=\"col_blue\" href=\"https://taicol.tw\" "
+"target=\"_blank\">臺灣物種名錄（TaiCOL）</a>物種編號的出現紀錄資料。"
+msgstr ""
+"Occurrence records with the specified <a class=\"col_blue\" "
+"href=\"https://taicol.tw\" target=\"_blank\">Taiwan Catalogue of Life "
+"(TaiCOL)</a> taxon ID."
+
+#: api/doc_v2.py
+msgid ""
+"以<a class=\"col_blue\" href=\"https://taicol.tw\" "
+"target=\"_blank\">臺灣物種名錄（TaiCOL）</a>物種編號指定分類群，回傳該分類群本身及其下所有子分類群的紀錄。與 "
+"<code>taxonID</code> 僅比對單一分類群不同。"
+msgstr ""
+"Specifies a taxon by its <a class=\"col_blue\" href=\"https://taicol.tw\" "
+"target=\"_blank\">Taiwan Catalogue of Life (TaiCOL)</a> taxon ID and returns "
+"records of that taxon and all of its descendants. Unlike "
+"<code>taxonID</code>, which matches a single taxon only."
+
+#: api/doc_v2.py
+msgid ""
+"取得指定<a class=\"col_blue\" href=\"https://taicol.tw\" "
+"target=\"_blank\">臺灣物種名錄（TaiCOL）</a>物種編號的物種網格資料。"
+msgstr ""
+"Grid data of the specified <a class=\"col_blue\" href=\"https://taicol.tw\" "
+"target=\"_blank\">Taiwan Catalogue of Life (TaiCOL)</a> taxon ID."
+
+#: api/doc_v2.py
+msgid ""
+"採用的<a class=\"col_blue\" href=\"https://taicol.tw\" "
+"target=\"_blank\">臺灣物種名錄（TaiCOL）</a>物種編號（<code>taxon_id</code>）。"
+msgstr ""
+"The <a class=\"col_blue\" href=\"https://taicol.tw\" target=\"_blank\">Taiwan"
+" Catalogue of Life (TaiCOL)</a> taxon ID (<code>taxon_id</code>) applied to "
+"the record."
+
+#: api/doc_v2.py
+msgid ""
+"採用的<a class=\"col_blue\" href=\"https://taicol.tw\" "
+"target=\"_blank\">臺灣物種名錄（TaiCOL）</a>物種編號所對應的物種學名。"
+msgstr ""
+"Scientific name of the <a class=\"col_blue\" href=\"https://taicol.tw\" "
+"target=\"_blank\">Taiwan Catalogue of Life (TaiCOL)</a> taxon ID applied to "
+"the record."
+
+#: api/doc_v2.py
+msgid ""
+"採用的<a class=\"col_blue\" href=\"https://taicol.tw\" "
+"target=\"_blank\">臺灣物種名錄（TaiCOL）</a>物種編號所對應的學名作者。"
+msgstr ""
+"Authorship of the scientific name of the <a class=\"col_blue\" "
+"href=\"https://taicol.tw\" target=\"_blank\">Taiwan Catalogue of Life "
+"(TaiCOL)</a> taxon ID applied to the record."
+
+#: api/doc_v2.py
+msgid ""
+"採用的<a class=\"col_blue\" href=\"https://taicol.tw\" "
+"target=\"_blank\">臺灣物種名錄（TaiCOL）</a>物種編號所對應的物種俗名。"
+msgstr ""
+"Vernacular name of the <a class=\"col_blue\" href=\"https://taicol.tw\" "
+"target=\"_blank\">Taiwan Catalogue of Life (TaiCOL)</a> taxon ID applied to "
+"the record."
+
+#: api/doc_v2.py
+msgid ""
+"校定物種學名於<a class=\"col_blue\" href=\"https://taicol.tw\" "
+"target=\"_blank\">臺灣物種名錄（TaiCOL）</a>的學名編碼（<code>name_id</code>）。"
+msgstr ""
+"Name ID (<code>name_id</code>) of the scientific name in the <a "
+"class=\"col_blue\" href=\"https://taicol.tw\" target=\"_blank\">Taiwan "
+"Catalogue of Life (TaiCOL)</a>."
+
+#: api/doc_v2.py
+msgid ""
+"採用的<a class=\"col_blue\" href=\"https://taicol.tw\" "
+"target=\"_blank\">臺灣物種名錄（TaiCOL）</a>物種編號所對應的分類位階，請見<a class=\"col_blue\" "
+"href=\"#vocab-area\">控制詞彙列表</a>。"
+msgstr ""
+"Taxonomic rank of the <a class=\"col_blue\" href=\"https://taicol.tw\" "
+"target=\"_blank\">Taiwan Catalogue of Life (TaiCOL)</a> taxon ID applied to "
+"the record; see <a class=\"col_blue\" href=\"#vocab-area\">Controlled "
+"Vocabularies</a>."
+
+#: api/doc_v2.py
+msgid ""
+"採用的<a class=\"col_blue\" href=\"https://taicol.tw\" "
+"target=\"_blank\">臺灣物種名錄（TaiCOL）</a>物種編號所對應的物種類群，請見<a class=\"col_blue\" "
+"href=\"#vocab-area\">控制詞彙列表</a>。"
+msgstr ""
+"Taxon group of the <a class=\"col_blue\" href=\"https://taicol.tw\" "
+"target=\"_blank\">Taiwan Catalogue of Life (TaiCOL)</a> taxon ID applied to "
+"the record; see <a class=\"col_blue\" href=\"#vocab-area\">Controlled "
+"Vocabularies</a>."
+
+#: templates/pages/api_doc.html
+msgid ""
+"採用<a class=\"col_blue\" href=\"https://taicol.tw\" "
+"target=\"_blank\">臺灣物種名錄（TaiCOL）</a>的分類位階，依階層分組（點選展開）。"
+msgstr ""
+"Taxonomic ranks of the <a class=\"col_blue\" href=\"https://taicol.tw\" "
+"target=\"_blank\">Taiwan Catalogue of Life (TaiCOL)</a>, grouped by rank "
+"(click to expand)."
+
+#: templates/pages/api_doc.html
+msgid ""
+"v1 原以查詢參數 <code>apikey</code> 傳遞，v2 改為 Header；v2 帶 <code>apikey</code> 參數會回 "
+"400。未帶金鑰者僅能取得模糊化後之資料；金鑰無效或格式不是 Bearer 時回 401。"
+msgstr ""
+"In v1 the key was sent as the <code>apikey</code> query parameter; v2 uses a "
+"header instead. Sending the <code>apikey</code> parameter in v2 returns 400. "
+"Requests without a key only receive generalized data; an invalid key or a "
+"non-Bearer header returns 401."
+
+#. ---- 11/30 多值改「|」、eventTime HHMM、欄位說明頁同步 ----
+#: api/doc_v2.py
+msgid "該筆紀錄關聯的多媒體資源連結網址（URL），多值以「|」分隔。"
+msgstr ""
+"URLs of media associated with the record; multiple values are separated by "
+"\"|\"."
+
+#: api/doc_v2.py
+msgid "該筆資料關聯之多媒體資料其授權標示或條款，多值以「|」分隔。"
+msgstr ""
+"License or terms of use of the media associated with the record; multiple "
+"values are separated by \"|\"."
+
+#: api/doc_v2.py
+msgid "原始調查日期標準化後的觀察記錄起始時間，值格式為 <code>HHMM</code>（24 小時制）；時間區間或無法解析的時間為空值。"
+msgstr ""
+"Start time standardized from the verbatim event date, formatted as "
+"<code>HHMM</code> (24-hour clock); empty for time ranges or times that cannot"
+" be parsed."
+
+#: api/doc_v2.py
+msgid "該資料集的聯絡人，多值以「|」分隔。"
+msgstr "Contacts of the dataset; multiple values are separated by \"|\"."
+
+#: data/field_doc.py
+msgid ""
+"保留資料提供者的原始說明，並於其後補充 TBIA 依敏感層級統一模糊化公開座標的方式（例：公開座標由 TBIA 統一模糊化，取至小數點後 1 "
+"位）；兩者皆無時為空值。"
+msgstr ""
+"Keeps the original description from the data provider, followed by how TBIA "
+"generalized the public coordinates according to the sensitivity category "
+"(e.g. \"公開座標由 TBIA 統一模糊化，取至小數點後 1 位\", i.e. rounded to 1 decimal place); "
+"empty if neither applies."
+
+#: data/field_doc.py
+msgid ""
+"依<a class=\"col_blue\" href=\"https://taicol.tw\" "
+"target=\"_blank\">臺灣物種名錄（TaiCOL）</a>，值為 "
+"<code>native</code>（原生）、<code>naturalized</code>（歸化）、<code>invasive</code>（入侵）、<code>cultured</code>（栽培豢養）；TaiCOL"
+" 未提供為空值。"
+msgstr ""
+"According to the <a class=\"col_blue\" href=\"https://taicol.tw\" "
+"target=\"_blank\">Taiwan Catalogue of Life (TaiCOL)</a>: <code>native</code>,"
+" <code>naturalized</code>, <code>invasive</code> or <code>cultured</code> "
+"(cultivated / captive); empty if not provided by TaiCOL."
+
+#: data/field_doc.py
+msgid ""
+"是否為化石種，依<a class=\"col_blue\" href=\"https://taicol.tw\" "
+"target=\"_blank\">臺灣物種名錄（TaiCOL）</a>，值為 <code>true</code> / "
+"<code>false</code>；TaiCOL 未提供為空值。"
+msgstr ""
+"Whether the taxon is a fossil taxon, according to the <a class=\"col_blue\" "
+"href=\"https://taicol.tw\" target=\"_blank\">Taiwan Catalogue of Life "
+"(TaiCOL)</a>: <code>true</code> or <code>false</code>; empty if not provided "
+"by TaiCOL."
+
+#: data/field_doc.py
+msgid ""
+"是否為臺灣特有種，依<a class=\"col_blue\" href=\"https://taicol.tw\" "
+"target=\"_blank\">臺灣物種名錄（TaiCOL）</a>，值為 <code>true</code> / "
+"<code>false</code>；TaiCOL 未提供為空值。"
+msgstr ""
+"Whether the taxon is endemic to Taiwan, according to the <a "
+"class=\"col_blue\" href=\"https://taicol.tw\" target=\"_blank\">Taiwan "
+"Catalogue of Life (TaiCOL)</a>: <code>true</code> or <code>false</code>; "
+"empty if not provided by TaiCOL."
+
+#: data/field_doc.py
+msgid ""
+"棲地是否包含半鹹水，依<a class=\"col_blue\" href=\"https://taicol.tw\" "
+"target=\"_blank\">臺灣物種名錄（TaiCOL）</a>，值為 <code>true</code> / "
+"<code>false</code>；TaiCOL 未提供為空值。"
+msgstr ""
+"Whether the habitat includes brackish water, according to the <a "
+"class=\"col_blue\" href=\"https://taicol.tw\" target=\"_blank\">Taiwan "
+"Catalogue of Life (TaiCOL)</a>: <code>true</code> or <code>false</code>; "
+"empty if not provided by TaiCOL."
+
+#: data/field_doc.py
+msgid ""
+"棲地是否包含海洋，依<a class=\"col_blue\" href=\"https://taicol.tw\" "
+"target=\"_blank\">臺灣物種名錄（TaiCOL）</a>，值為 <code>true</code> / "
+"<code>false</code>；TaiCOL 未提供為空值。"
+msgstr ""
+"Whether the habitat includes marine environments, according to the <a "
+"class=\"col_blue\" href=\"https://taicol.tw\" target=\"_blank\">Taiwan "
+"Catalogue of Life (TaiCOL)</a>: <code>true</code> or <code>false</code>; "
+"empty if not provided by TaiCOL."
+
+#: data/field_doc.py
+msgid ""
+"棲地是否包含淡水，依<a class=\"col_blue\" href=\"https://taicol.tw\" "
+"target=\"_blank\">臺灣物種名錄（TaiCOL）</a>，值為 <code>true</code> / "
+"<code>false</code>；TaiCOL 未提供為空值。"
+msgstr ""
+"Whether the habitat includes freshwater, according to the <a "
+"class=\"col_blue\" href=\"https://taicol.tw\" target=\"_blank\">Taiwan "
+"Catalogue of Life (TaiCOL)</a>: <code>true</code> or <code>false</code>; "
+"empty if not provided by TaiCOL."
+
+#: data/field_doc.py
+msgid ""
+"棲地是否包含陸域，依<a class=\"col_blue\" href=\"https://taicol.tw\" "
+"target=\"_blank\">臺灣物種名錄（TaiCOL）</a>，值為 <code>true</code> / "
+"<code>false</code>；TaiCOL 未提供為空值。"
+msgstr ""
+"Whether the habitat includes terrestrial environments, according to the <a "
+"class=\"col_blue\" href=\"https://taicol.tw\" target=\"_blank\">Taiwan "
+"Catalogue of Life (TaiCOL)</a>: <code>true</code> or <code>false</code>; "
+"empty if not provided by TaiCOL."
+
+#: templates/pages/data_fields.html
+msgid ""
+"適用：進階搜尋的「名錄下載」，列出搜尋結果涵蓋的物種，物種資訊依<a class=\"col_blue\" "
+"href=\"https://taicol.tw\" target=\"_blank\">臺灣物種名錄（TaiCOL）</a>。"
+msgstr ""
+"Applies to: \"Download Checklist\" in Advanced Search. Lists the taxa in the "
+"search results; taxon information follows the <a class=\"col_blue\" "
+"href=\"https://taicol.tw\" target=\"_blank\">Taiwan Catalogue of Life "
+"(TaiCOL)</a>."
+
+#: api/doc_v2.py
+msgid "典藏的前處理、製作和保存方式。"
+msgstr "Preparation and preservation methods of the specimen."
+

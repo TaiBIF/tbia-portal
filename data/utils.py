@@ -1887,7 +1887,7 @@ def create_data_detail(id, user_id, record_type):
                 img_sep = '|'
             ams = ams.split(img_sep)
             if row.get('mediaLicense'):
-                mls = row.get('mediaLicense').split(';')
+                mls = re.split(r'[;|]', row.get('mediaLicense'))   # 11/30：v2 多值用 |
                 if len(mls) == 1:
                     for a in ams:
                         am.append({'img': a, 'license': row.get('mediaLicense'), 'media_type': get_media_type(a)})

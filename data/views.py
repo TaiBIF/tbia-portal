@@ -1294,9 +1294,11 @@ def download_dataset_results(request):
         df['tbiaPartnerID'] = df['group'].map(get_partner_id_by_group)
         df['partnerName'] = df['tbiaPartnerID'].map(lambda x: get_partner_name(x, 'zh'))
         # 11/26：日期同 API（YYYY-MM-DD → YYYYMMDD）
-        from api.v2_params import format_ymd
+        from api.v2_params import format_ymd, format_multi, DATASET_MULTI_SPLIT
         for c in ('datasetDateStart', 'datasetDateEnd'):
             df[c] = df[c].map(format_ymd)
+        for c, split_re in DATASET_MULTI_SPLIT.items():   # 11/30：多值同 API 用 |
+            df[c] = df[c].map(lambda x: format_multi(x, split_re))
         df = df[dataset_download_cols]
 
         response = HttpResponse(content_type='text/csv')

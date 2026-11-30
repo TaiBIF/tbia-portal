@@ -397,6 +397,18 @@ def format_ymd(value):
     return s
 
 
+# 11/30：TBIA 整理的多值欄位統一以 | 分隔。PG dataset 第一階段維持原分隔（v1 dataset API 也讀同一張表），輸出時轉換
+DATASET_MULTI_SPLIT = {'datasetTaxonGroup': r'[,、;|]', 'resourceContacts': r'[;|]'}
+
+
+def format_multi(value, split_re):
+    """多值字串 → | 分隔；去掉空段落。不是字串（None 等）原樣回傳"""
+    if not isinstance(value, str):
+        return value
+    parts = [p.strip() for p in re.split(split_re, value)]
+    return '|'.join(p for p in parts if p) or None
+
+
 def format_dataset(row, partner_id_by_group, partner_names):
     """PG dataset 一列（DATASET_SELECT 的欄位）→ v2 dataset 一筆；順序同 API_DATASET_FIELDS，沒有值為 null"""
     row = dict(row)
@@ -407,6 +419,8 @@ def format_dataset(row, partner_id_by_group, partner_names):
     row['partnerName'] = (partner_names.get(str(pid)) or None) if pid else None
     for f in ('datasetDateStart', 'datasetDateEnd'):
         row[f] = format_ymd(row.get(f))
+    for f, split_re in DATASET_MULTI_SPLIT.items():
+        row[f] = format_multi(row.get(f), split_re)
     return {f: (None if _empty(row.get(f)) else row.get(f)) for f in API_DATASET_FIELDS}
 
 
