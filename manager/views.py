@@ -196,7 +196,7 @@ def send_issue(request):
         type = int(request.POST.get('type'))
 
         type_map = {
-            2: '座標錯誤',
+            2: '坐標錯誤',
             3: '其他'
         }
 

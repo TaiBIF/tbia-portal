@@ -18,7 +18,7 @@ DATASET_DOWNLOAD_COLUMNS = API_DATASET_FIELDS
 DOWNLOAD_REMARKS = {
     'verbatimLongitude': _('來源提供的原始經度。如該筆紀錄經模糊化處理，本欄位為空值。'),
     'verbatimLatitude': _('來源提供的原始緯度。如該筆紀錄經模糊化處理，本欄位為空值。'),
-    'dataGeneralizations': _('說明公開座標經 TBIA 依敏感層級統一模糊化的方式（例：公開座標由 TBIA 統一模糊化，取至小數點後 1 位），未模糊化以空值表示。'),
+    'dataGeneralizations': _('保留資料提供者的原始說明，並於其後補充 TBIA 依敏感層級統一模糊化公開坐標的方式（例：公開坐標由 TBIA 統一模糊化，取至小數點後 1 位）；兩者皆無時為空值。'),
     'decimalLongitude': _('校正後十進位制經度坐標，大地基準採用 EPSG:4326 (WGS84)。如該筆紀錄經模糊化處理，為模糊化後的值。'),
     'decimalLatitude': _('校正後十進位制緯度坐標，大地基準採用 EPSG:4326 (WGS84)。如該筆紀錄經模糊化處理，為模糊化後的值。'),
     'county': _('十進位坐標所在的直轄市或省轄縣市。如該筆紀錄經模糊化處理，依模糊化後坐標推算。'),
@@ -28,18 +28,18 @@ DOWNLOAD_REMARKS = {
 
 # 物種名錄下載：taxonID、scientificName 之後依 SPECIES_DOWNLOAD_COLUMNS；與紀錄同名的欄位沿用紀錄的說明
 SPECIES_FIELDS = {
-    'isEndemic': (_('臺灣特有種'), 'boolean', _('是否為臺灣特有種，依臺灣物種名錄（TaiCOL），值為 <code>true</code> / <code>false</code>；TaiCOL 未提供為空值。')),
-    'nativeness': (_('原生性'), 'string', _('依臺灣物種名錄（TaiCOL），值為 <code>native</code>（原生）、<code>naturalized</code>（歸化）、<code>invasive</code>（入侵）、<code>cultured</code>（栽培豢養）；TaiCOL 未提供為空值。')),
+    'isEndemic': (_('臺灣特有種'), 'boolean', _('是否為臺灣特有種，依<a class="col_blue" href="https://taicol.tw" target="_blank">臺灣物種名錄（TaiCOL）</a>，值為 <code>true</code> / <code>false</code>；TaiCOL 未提供為空值。')),
+    'nativeness': (_('原生性'), 'string', _('依<a class="col_blue" href="https://taicol.tw" target="_blank">臺灣物種名錄（TaiCOL）</a>，值為 <code>native</code>（原生）、<code>naturalized</code>（歸化）、<code>invasive</code>（入侵）、<code>cultured</code>（栽培豢養）；TaiCOL 未提供為空值。')),
     'protectedStatus': (_('保育類等級'), 'string', _('值為 <code>I</code>（瀕臨絕種）、<code>II</code>（珍貴稀有）、<code>III</code>（其他應予保育）、<code>CHPA</code>（文化資產保存法珍貴稀有植物）；非保育類為空值。')),
     'suggestedSensitiveCategory': (_('建議敏感層級'), 'string', _('依據生物多樣性敏感資料開放作業原則標準，建議該物種適用的敏感層級類別，值為「輕度」「重度」「縣市」「座標不開放」；非敏感物種為空值。')),
     'citesAppendix': (_('CITES 附錄'), 'string', _('瀕臨絕種野生動植物國際貿易公約（CITES）附錄等級，值為 <code>I</code>、<code>II</code>、<code>III</code>、<code>NC</code>，多個以「/」分隔（例：<code>I/II</code>）；未列入為空值。')),
     'iucnRedListCategory': (_('IUCN 紅皮書評估類別'), 'string', _('IUCN 紅皮書名錄的評估類別，值見下方「IUCN 紅皮書評估類別」；未評估為空值。')),
     'taiwanRedListCategory': (_('臺灣紅皮書評估類別'), 'string', _('臺灣紅皮書名錄的評估類別，值見下方「臺灣紅皮書評估類別」；未評估為空值。')),
-    'isFossil': (_('化石種'), 'boolean', _('是否為化石種，依臺灣物種名錄（TaiCOL），值為 <code>true</code> / <code>false</code>；TaiCOL 未提供為空值。')),
-    'isTerrestrial': (_('陸生'), 'boolean', _('棲地是否包含陸域，依臺灣物種名錄（TaiCOL），值為 <code>true</code> / <code>false</code>；TaiCOL 未提供為空值。')),
-    'isFreshwater': (_('淡水'), 'boolean', _('棲地是否包含淡水，依臺灣物種名錄（TaiCOL），值為 <code>true</code> / <code>false</code>；TaiCOL 未提供為空值。')),
-    'isBrackish': (_('半鹹水'), 'boolean', _('棲地是否包含半鹹水，依臺灣物種名錄（TaiCOL），值為 <code>true</code> / <code>false</code>；TaiCOL 未提供為空值。')),
-    'isMarine': (_('海洋'), 'boolean', _('棲地是否包含海洋，依臺灣物種名錄（TaiCOL），值為 <code>true</code> / <code>false</code>；TaiCOL 未提供為空值。')),
+    'isFossil': (_('化石種'), 'boolean', _('是否為化石種，依<a class="col_blue" href="https://taicol.tw" target="_blank">臺灣物種名錄（TaiCOL）</a>，值為 <code>true</code> / <code>false</code>；TaiCOL 未提供為空值。')),
+    'isTerrestrial': (_('陸生'), 'boolean', _('棲地是否包含陸域，依<a class="col_blue" href="https://taicol.tw" target="_blank">臺灣物種名錄（TaiCOL）</a>，值為 <code>true</code> / <code>false</code>；TaiCOL 未提供為空值。')),
+    'isFreshwater': (_('淡水'), 'boolean', _('棲地是否包含淡水，依<a class="col_blue" href="https://taicol.tw" target="_blank">臺灣物種名錄（TaiCOL）</a>，值為 <code>true</code> / <code>false</code>；TaiCOL 未提供為空值。')),
+    'isBrackish': (_('半鹹水'), 'boolean', _('棲地是否包含半鹹水，依<a class="col_blue" href="https://taicol.tw" target="_blank">臺灣物種名錄（TaiCOL）</a>，值為 <code>true</code> / <code>false</code>；TaiCOL 未提供為空值。')),
+    'isMarine': (_('海洋'), 'boolean', _('棲地是否包含海洋，依<a class="col_blue" href="https://taicol.tw" target="_blank">臺灣物種名錄（TaiCOL）</a>，值為 <code>true</code> / <code>false</code>；TaiCOL 未提供為空值。')),
 }
 
 SPECIES_COLUMNS = ['taxonID', 'scientificName'] + [c for _, c in SPECIES_DOWNLOAD_COLUMNS]

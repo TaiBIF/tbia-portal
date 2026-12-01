@@ -91,7 +91,7 @@ class RecordDownloadTest(unittest.TestCase):
                           [['a', '鳥類', 'true', 'true', '', 'false'], ['b', '魚類', 'false', '', '', '']], cols)
         api = format_occurrence({'is_terrestrial': True, 'is_freshwater': True, 'is_marine': False}, False, {})
         self.assertEqual(rows[0], ['a', '鳥類', api['taxonGroupByHabitat']])
-        self.assertEqual(rows[0][2], 'terrestrial,freshwater')
+        self.assertEqual(rows[0][2], 'terrestrial|freshwater')
         self.assertEqual(rows[1][2], '')
 
     def write(self, header, rows, out_cols):

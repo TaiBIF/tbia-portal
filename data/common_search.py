@@ -175,7 +175,7 @@ def normalize_tai(val):
 
 def _check_lon_lat(lon, lat):
     if not (math.isfinite(lon) and math.isfinite(lat)) or not (-180 <= lon <= 180) or not (-90 <= lat <= 90):
-        raise CommonQueryError(gettext('空間座標超出經緯度範圍'))
+        raise CommonQueryError(gettext('空間坐標超出經緯度範圍'))
 
 
 def parse_circle(val):

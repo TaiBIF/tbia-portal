@@ -1887,7 +1887,7 @@ def create_data_detail(id, user_id, record_type):
                 img_sep = '|'
             ams = ams.split(img_sep)
             if row.get('mediaLicense'):
-                mls = row.get('mediaLicense').split(';')
+                mls = re.split(r'[;|]', row.get('mediaLicense'))   # 11/30：v2 多值用 |
                 if len(mls) == 1:
                     for a in ams:
                         am.append({'img': a, 'license': row.get('mediaLicense'), 'media_type': get_media_type(a)})
@@ -1909,7 +1909,7 @@ def create_data_detail(id, user_id, record_type):
             date = None
         row.update({'date': date})
 
-        # 經緯度（v2 單值，D27）：有權限且為模糊化紀錄時用原始座標
+        # 經緯度（v2 單值，D27）：有權限且為模糊化紀錄時用原始坐標
         def valid_coord(v, limit):
             return v if v != '' and v is not None and -limit <= v <= limit else None
 
@@ -1923,7 +1923,7 @@ def create_data_detail(id, user_id, record_type):
             if row.get('rawMunicipality'):
                 row.update({'municipality': row.get('rawMunicipality')})
 
-            # 模糊化的紀錄公開 verbatim 座標為空（2.3），有權限時改顯示原始值
+            # 模糊化的紀錄公開 verbatim 坐標為空（2.3），有權限時改顯示原始值
             for k in ('verbatimLatitude', 'verbatimLongitude'):
                 if row.get(f'raw{k[0].upper()}{k[1:]}'):
                     row.update({k: row.get(f'raw{k[0].upper()}{k[1:]}')})
@@ -2059,8 +2059,8 @@ def create_data_table(docs, user_id, obv_str, has_image=None):
                 date_str = gettext(f'原始{obv_str}日期')
                 docs.loc[i , 'verbatimEventDate'] = f'---<br><small class="color-silver">[{date_str}]' + row.get('verbatimEventDate') + '</small>'
 
-        # 經緯度：表格欄位 key 為 verbatimLatitude / verbatimLongitude，優先顯示十進位座標
-        # 有權限且為模糊化紀錄時用原始座標（raw*）
+        # 經緯度：表格欄位 key 為 verbatimLatitude / verbatimLongitude，優先顯示十進位坐標
+        # 有權限且為模糊化紀錄時用原始坐標（raw*）
         if row.get('raw_location_rpt') and get_raw_map:
             lat_cols = ('rawDecimalLatitude', 'rawVerbatimLatitude')
             lon_cols = ('rawDecimalLongitude', 'rawVerbatimLongitude')

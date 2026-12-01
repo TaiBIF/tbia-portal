@@ -247,7 +247,7 @@ class FormatTest(unittest.TestCase):
         'decimalLatitude': 23.1, 'decimalLongitude': 121.1, 'county': '臺東縣', 'countyCode': '10014',
         'rawDecimalLatitude': 23.12345, 'rawDecimalLongitude': 121.12345, 'rawCounty': '花蓮縣',
         'rawCountyCode': '10015', 'rawVerbatimLatitude': '23.12345', 'taxonRank': 'subspecies',
-        'tbiaPartnerID': 'p1', 'dataGeneralizations': '公開座標由 TBIA 統一模糊化，取至小數點後 1 位',
+        'tbiaPartnerID': 'p1', 'dataGeneralizations': '公開坐標由 TBIA 統一模糊化，取至小數點後 1 位',
         'locality': '', 'year': 2024,
     }
 
@@ -269,7 +269,7 @@ class FormatTest(unittest.TestCase):
 
     def test_habitat(self):
         doc = {**self.DOC, 'is_marine': True, 'is_terrestrial': True, 'is_freshwater': False, 'is_brackish': [True]}
-        self.assertEqual(format_occurrence(doc, False, {})['taxonGroupByHabitat'], 'terrestrial,brackish,marine')
+        self.assertEqual(format_occurrence(doc, False, {})['taxonGroupByHabitat'], 'terrestrial|brackish|marine')
 
     def test_restricted(self):
         r = format_occurrence(self.DOC, True, {})
@@ -400,6 +400,7 @@ class FormatDatasetTest(unittest.TestCase):
         self.assertEqual(d['tbiaPartnerID'], 'p1')
         self.assertEqual(d['partnerName'], '國立臺灣博物館')
         self.assertEqual(d['datasetDateStart'], '20200102')
+        self.assertEqual(d['datasetTaxonGroup'], '鳥類|哺乳類')   # 11/30：多值用 |
         self.assertEqual(d['datasetDateEnd'], '20210304')
         self.assertIsNone(d['datasetID'])
         self.assertIsNone(d['gbifDatasetID'])

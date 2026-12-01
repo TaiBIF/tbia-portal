@@ -245,9 +245,9 @@ def check_dataset():
     text = r.content.decode('utf-8')
     rows = list(csv.reader(io.StringIO(text)))
     head = rows[0] if rows else []
-    expect = ['datasetName', 'sourceDatabase', 'tbiaPartnerID', 'partnerName', 'tbiaDatasetID', 'datasetID', 'gbifDatasetID',
-              'resourceContacts', 'occurrenceCount', 'datasetDateStart', 'datasetDateEnd', 'resourceCitationIdentifier',
-              'datasetPublisher', 'datasetLicense', 'datasetTaxonGroup', 'created', 'modified']
+    # 資料集下載欄位與順序同 API v2（5.3 起 DATASET_DOWNLOAD_COLUMNS = API_DATASET_FIELDS，api/tests_v2.py 有檢查）
+    from data.fields import API_DATASET_FIELDS
+    expect = list(API_DATASET_FIELDS)
     i_c = head.index('created') if 'created' in head else None
     bad_date = [x[i_c] for x in rows[1:] if i_c is not None and x[i_c] and not re.fullmatch(r'\d{8} \d{6}', x[i_c])]
     i_pn = head.index('partnerName') if 'partnerName' in head else None
