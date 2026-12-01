@@ -262,10 +262,10 @@ def c_10(key):
     _, res = api({'tbiaID': doc['id']}, key=key)
     p, r = pub['data'][0], res['data'][0]
     report('5.2-10a', p['decimalLatitude'] == doc['decimalLatitude'] and p['county'] == doc.get('county'),
-           f'公開：模糊化紀錄 {doc["id"]} 回公開座標 / 縣市')
+           f'公開：模糊化紀錄 {doc["id"]} 回公開坐標 / 縣市')
     report('5.2-10b', r['decimalLatitude'] == doc['rawDecimalLatitude'] and r['county'] == doc['rawCounty']
            and r['dataGeneralizations'] == p['dataGeneralizations'] and not any(k.startswith('raw') for k in r),
-           '限制型：回原始座標 / 縣市、dataGeneralizations 與公開相同、沒有 raw* 欄位')
+           '限制型：回原始坐標 / 縣市、dataGeneralizations 與公開相同、沒有 raw* 欄位')
     county = doc['rawCounty']
     a_pub, a_res = total({'county': county}), total({'county': county}, key)
     s_pub = solr_count(f'county:"{county}"')
@@ -277,7 +277,7 @@ def c_10(key):
     s_pub = solr_count(f'location_rpt:{rng}')
     s_res = solr_count(f'location_rpt:{rng} OR raw_location_rpt:{rng}')
     report('5.2-10d', a_pub == s_pub and a_res == s_res,
-           f'boundedBy 臺灣本島：公開 {a_pub:,}（Solr {s_pub:,}）、限制型 {a_res:,}（公開或原始座標 {s_res:,}）')
+           f'boundedBy 臺灣本島：公開 {a_pub:,}（Solr {s_pub:,}）、限制型 {a_res:,}（公開或原始坐標 {s_res:,}）')
 
 
 def c_11():

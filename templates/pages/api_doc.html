@@ -181,7 +181,7 @@ v1 說明移到 pages/api_doc_v1.html（/api/doc/v1），8.2 移除 v1 時一起
                             <div class="mb_scroll">
                                 {% include 'pages/api_doc_params.html' with params=map_params %}
                                 <div class="api-note">
-                                    <p>{% trans '因應效能考量，四邊形座標範圍需搭配網格大小（<code>grid</code>）使用，<code>boundedBy</code> 與 <code>grid</code> 皆為必填。若您需要較大的地理範圍，請先切割成較小範圍分次取得。' %}</p>
+                                    <p>{% trans '因應效能考量，四邊形坐標範圍需搭配網格大小（<code>grid</code>）使用，<code>boundedBy</code> 與 <code>grid</code> 皆為必填。若您需要較大的地理範圍，請先切割成較小範圍分次取得。' %}</p>
                                     <table class="grid-table">
                                         <thead>
                                             <tr>
@@ -318,7 +318,7 @@ v1 說明移到 pages/api_doc_v1.html（/api/doc/v1），8.2 移除 v1 時一起
                                     </tr>
                                     <tr>
                                         <td>400</td>
-                                        <td>{% trans '輸入的請求無效：參數值不合法（例如日期格式錯誤、類群名稱不存在、座標或 WKT 格式錯誤）一律回 400，<code>status.message</code> 會寫出參數名稱。' %}</td>
+                                        <td>{% trans '輸入的請求無效：參數值不合法（例如日期格式錯誤、類群名稱不存在、坐標或 WKT 格式錯誤）一律回 400，<code>status.message</code> 會寫出參數名稱。' %}</td>
                                     </tr>
                                     <tr>
                                         <td>401</td>

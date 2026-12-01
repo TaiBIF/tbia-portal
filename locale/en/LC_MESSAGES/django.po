@@ -1177,7 +1177,7 @@ msgstr ""
 
 msgid ""
 "每一筆資料的詳細內容頁面除了呈現物種分類階層與共通欄位的內容外，如來源資料"
-"庫有提供多媒體及座標點位亦會呈現。<br>除此之外，也可從資料詳細內容頁面外連至"
+"庫有提供多媒體及坐標點位亦會呈現。<br>除此之外，也可從資料詳細內容頁面外連至"
 "來源資料庫查看更完整的資訊。"
 msgstr ""
 "The detailed content page of each entry not only displays the species "
@@ -1569,7 +1569,7 @@ msgstr "Verbatim Longitude"
 #: templates/data/search_collection.html:317
 #: templates/data/search_full.html:732 templates/data/search_full.html:854
 #: templates/data/search_occurrence.html:299
-msgid "座標誤差（公尺）"
+msgid "坐標誤差（公尺）"
 msgstr "Coordinate Uncertainty in Meters"
 
 #: templates/data/collection_detail.html:232
@@ -1590,7 +1590,7 @@ msgstr "Verbatim Latitude"
 #: templates/data/search_collection.html:321
 #: templates/data/search_full.html:736 templates/data/search_full.html:858
 #: templates/data/search_occurrence.html:303
-msgid "座標是否有模糊化"
+msgid "坐標是否有模糊化"
 msgstr "Data Generalizations"
 
 #: templates/data/collection_detail.html:246
@@ -1598,7 +1598,7 @@ msgstr "Data Generalizations"
 #: templates/data/search_collection.html:309
 #: templates/data/search_full.html:724 templates/data/search_full.html:850
 #: templates/data/search_occurrence.html:295
-msgid "座標系統"
+msgid "坐標系統"
 msgstr "Verbatim Coordinate System"
 
 #: templates/data/collection_detail.html:250
@@ -1606,7 +1606,7 @@ msgstr "Verbatim Coordinate System"
 #: templates/data/search_collection.html:325
 #: templates/data/search_full.html:740 templates/data/search_full.html:862
 #: templates/data/search_occurrence.html:307
-msgid "座標模糊化程度"
+msgid "坐標模糊化程度"
 msgstr "Coordinate Precision"
 
 #: templates/data/occurrence_detail.html:129
@@ -2494,15 +2494,15 @@ msgid "取得指定鄉鎮市區的出現紀錄資料"
 msgstr "List records by a municipality"
 
 #:
-msgid "取得指定四邊形座標範圍內出現紀錄資料，輸入值={最大經度},{最大緯度},{最小經度},{最小緯度}"
+msgid "取得指定四邊形坐標範圍內出現紀錄資料，輸入值={最大經度},{最大緯度},{最小經度},{最小緯度}"
 msgstr "List records by a bounding box. Specified by={max longitude},{max latitude},{min longitude},{min latitude}."
 
 #:
-msgid "取得指定多邊形座標範圍內出現紀錄資料，僅支援WKT格式"
+msgid "取得指定多邊形坐標範圍內出現紀錄資料，僅支援WKT格式"
 msgstr "List records by a polygon. Only WKT format is supported."
 
 #:
-msgid "取得指定圓形座標範圍內出現紀錄資料輸入值={經度},{緯度},{半徑}，半徑單位為公里"
+msgid "取得指定圓形坐標範圍內出現紀錄資料輸入值={經度},{緯度},{半徑}，半徑單位為公里"
 msgstr "List records by a circle. Specified by={longitude of centre},{latitude of centre},{radius in KM}."
 
 #:
@@ -3115,7 +3115,7 @@ msgstr "Retrieve grid data in specified grid size, providing 1, 5, 10, and 100 k
 
 
 #:
-msgid "取得指定四邊形座標範圍內物種出現紀錄網格資料，輸入值={最大經度},{最大緯度},{最小經度},{最小緯度}"
+msgid "取得指定四邊形坐標範圍內物種出現紀錄網格資料，輸入值={最大經度},{最大緯度},{最小經度},{最小緯度}"
 msgstr "Retrieve grid data by a bounding box. Specified by={max longitude},{max latitude},{min longitude},{min latitude}."
 
 
@@ -3136,7 +3136,7 @@ msgstr "Retrieve grid data by specified year in yyyy format. Supports range quer
 
 
 #:
-msgid "因應效能考量，四邊形座標範圍需搭配網格大小（grid）使用。若您需要較大的地理範圍，請先切割成較小範圍分次取得。"
+msgid "因應效能考量，四邊形坐標範圍需搭配網格大小（grid）使用。若您需要較大的地理範圍，請先切割成較小範圍分次取得。"
 msgstr "Due to performance considerations, the bounding box range must be used in conjunction with the grid size. If you need to retrieve data in a larger geographical area, please split it into smaller sections and retrieve them separately."
 
 
@@ -3269,7 +3269,7 @@ msgstr "Please help verify whether the scientific name you searched for, the sci
 
 
 #:
-msgid "請提供詳細座標錯誤說明"
+msgid "請提供詳細坐標錯誤說明"
 msgstr "Please provide a detailed description of the coordinate error."
 
 
@@ -3284,7 +3284,7 @@ msgstr "Scientific Name Error"
 
 
 #:
-msgid "座標錯誤"
+msgid "坐標錯誤"
 msgstr "Coordinate Error"
 
 
@@ -3764,7 +3764,7 @@ msgstr "No data available for this taxonomic group in this grid cell"
 msgid "標題"
 msgstr "Title"
 
-msgid "篩選結果可能包含座標有誤差或經模糊化後之資料"
+msgid "篩選結果可能包含坐標有誤差或經模糊化後之資料"
 msgstr "Please note that the filtered results may include data with coordinate uncertainties or generalized coordinates."
 
 msgid "資料概況"
@@ -3821,7 +3821,7 @@ msgstr "The end date is earlier than the start date"
 msgid "指定 municipality 時必須指定 county"
 msgstr "county is required when municipality is specified"
 
-msgid "空間座標超出經緯度範圍"
+msgid "空間坐標超出經緯度範圍"
 msgstr "Coordinates are out of the longitude/latitude range"
 
 msgid "circle 須為「經度 緯度 半徑」三個數值"
@@ -4093,7 +4093,7 @@ msgstr ""
 
 #: templates/pages/api_doc.html
 msgid ""
-"因應效能考量，四邊形座標範圍需搭配網格大小（<code>grid</code>）使用，<code>boundedBy</code> 與 "
+"因應效能考量，四邊形坐標範圍需搭配網格大小（<code>grid</code>）使用，<code>boundedBy</code> 與 "
 "<code>grid</code> 皆為必填。若您需要較大的地理範圍，請先切割成較小範圍分次取得。"
 msgstr ""
 "For performance reasons, the bounding box must be used together with a grid "
@@ -4532,20 +4532,20 @@ msgstr ""
 "at the finest)."
 
 #: api/doc_v2.py
-msgid "取得指定四邊形座標範圍內出現紀錄資料，輸入值=<code>{最大經度},{最大緯度},{最小經度},{最小緯度}</code>。"
+msgid "取得指定四邊形坐標範圍內出現紀錄資料，輸入值=<code>{最大經度},{最大緯度},{最小經度},{最小緯度}</code>。"
 msgstr ""
 "Occurrence records within the specified bounding box. Value: "
 "<code>{maxLon},{maxLat},{minLon},{minLat}</code>."
 
 #: api/doc_v2.py
-msgid "取得指定多邊形座標範圍內的出現紀錄資料。僅支援有效且閉合的 WKT <code>POLYGON</code> 格式。"
+msgid "取得指定多邊形坐標範圍內的出現紀錄資料。僅支援有效且閉合的 WKT <code>POLYGON</code> 格式。"
 msgstr ""
 "Occurrence records within the specified polygon. Only valid, closed WKT "
 "<code>POLYGON</code> is supported."
 
 #: api/doc_v2.py
 msgid ""
-"取得指定圓形座標範圍內的出現紀錄資料，輸入值=<code>{經度},{緯度},{半徑}</code>。半徑單位為公里，須大於 0 且不超過 "
+"取得指定圓形坐標範圍內的出現紀錄資料，輸入值=<code>{經度},{緯度},{半徑}</code>。半徑單位為公里，須大於 0 且不超過 "
 "25，可為小數。"
 msgstr ""
 "Occurrence records within the specified circle. Value: "
@@ -4636,7 +4636,7 @@ msgstr ""
 
 #: api/doc_v2.py
 msgid ""
-"取得指定四邊形座標範圍內物種出現紀錄網格資料，輸入值=<code>{最大經度},{最大緯度},{最小經度},{最小緯度}</code>。經緯度跨度不得超過網格允許之最大跨度。"
+"取得指定四邊形坐標範圍內物種出現紀錄網格資料，輸入值=<code>{最大經度},{最大緯度},{最小經度},{最小緯度}</code>。經緯度跨度不得超過網格允許之最大跨度。"
 msgstr ""
 "Grid data of occurrence records within the specified bounding box. Value: "
 "<code>{maxLon},{maxLat},{minLon},{minLat}</code>. The extent must not exceed"
@@ -5049,11 +5049,11 @@ msgstr "Data generalizations"
 
 #: api/doc_v2.py
 msgid ""
-"說明公開座標經 TBIA 依敏感層級統一模糊化的方式（例：公開座標由 TBIA 統一模糊化，取至小數點後 1 位），未模糊化以空值表示。限制型 API "
-"的座標為原始值，本欄內容與公開 API 相同。"
+"說明公開坐標經 TBIA 依敏感層級統一模糊化的方式（例：公開坐標由 TBIA 統一模糊化，取至小數點後 1 位），未模糊化以空值表示。限制型 API "
+"的坐標為原始值，本欄內容與公開 API 相同。"
 msgstr ""
 "How the public coordinates were generalized by TBIA according to the "
-"sensitivity category (e.g. \"公開座標由 TBIA 統一模糊化，取至小數點後 1 位\", i.e. rounded to "
+"sensitivity category (e.g. \"公開坐標由 TBIA 統一模糊化，取至小數點後 1 位\", i.e. rounded to "
 "1 decimal place); empty if not generalized. The restricted API returns "
 "original coordinates, and this field is the same as in the public API."
 
@@ -5690,8 +5690,8 @@ msgstr "Original longitude provided by the source. Empty if the record has been 
 msgid "來源提供的原始緯度。如該筆紀錄經模糊化處理，本欄位為空值。"
 msgstr "Original latitude provided by the source. Empty if the record has been generalized."
 
-msgid "說明公開座標經 TBIA 依敏感層級統一模糊化的方式（例：公開座標由 TBIA 統一模糊化，取至小數點後 1 位），未模糊化以空值表示。"
-msgstr "How the public coordinates were generalized by TBIA according to the sensitivity category (e.g. \"公開座標由 TBIA 統一模糊化，取至小數點後 1 位\", i.e. rounded to 1 decimal place); empty if not generalized."
+msgid "說明公開坐標經 TBIA 依敏感層級統一模糊化的方式（例：公開坐標由 TBIA 統一模糊化，取至小數點後 1 位），未模糊化以空值表示。"
+msgstr "How the public coordinates were generalized by TBIA according to the sensitivity category (e.g. \"公開坐標由 TBIA 統一模糊化，取至小數點後 1 位\", i.e. rounded to 1 decimal place); empty if not generalized."
 
 msgid "校正後十進位制經度坐標，大地基準採用 EPSG:4326 (WGS84)。如該筆紀錄經模糊化處理，為模糊化後的值。"
 msgstr "Standardized decimal longitude (EPSG:4326, WGS84). Generalized value if the record has been generalized."
@@ -5767,12 +5767,12 @@ msgstr "Habitat-based taxon groups of the TaiCOL taxon ID applied to the record,
 #. 改「|」、dataGeneralizations、400 說明、界～屬說明補譯 ----
 #: api/doc_v2.py
 msgid ""
-"保留資料提供者的原始說明，並於其後補充 TBIA 依敏感層級統一模糊化公開座標的方式（例：公開座標由 TBIA 統一模糊化，取至小數點後 1 "
-"位）；兩者皆無時為空值。限制型 API 的座標為原始值，本欄內容與公開 API 相同。"
+"保留資料提供者的原始說明，並於其後補充 TBIA 依敏感層級統一模糊化公開坐標的方式（例：公開坐標由 TBIA 統一模糊化，取至小數點後 1 "
+"位）；兩者皆無時為空值。限制型 API 的坐標為原始值，本欄內容與公開 API 相同。"
 msgstr ""
 "Keeps the original description from the data provider, followed by how TBIA "
 "generalized the public coordinates according to the sensitivity category "
-"(e.g. \"公開座標由 TBIA 統一模糊化，取至小數點後 1 位\", i.e. rounded to 1 decimal place); "
+"(e.g. \"公開坐標由 TBIA 統一模糊化，取至小數點後 1 位\", i.e. rounded to 1 decimal place); "
 "empty if neither applies. The restricted API returns original coordinates, "
 "and this field is the same as in the public API."
 
@@ -5795,7 +5795,7 @@ msgstr ""
 
 #: templates/pages/api_doc.html
 msgid ""
-"輸入的請求無效：參數值不合法（例如日期格式錯誤、類群名稱不存在、座標或 WKT 格式錯誤）一律回 "
+"輸入的請求無效：參數值不合法（例如日期格式錯誤、類群名稱不存在、坐標或 WKT 格式錯誤）一律回 "
 "400，<code>status.message</code> 會寫出參數名稱。"
 msgstr ""
 "Invalid request: any invalid parameter value (e.g. an invalid date, an "
@@ -6050,12 +6050,12 @@ msgstr "Contacts of the dataset; multiple values are separated by \"|\"."
 
 #: data/field_doc.py
 msgid ""
-"保留資料提供者的原始說明，並於其後補充 TBIA 依敏感層級統一模糊化公開座標的方式（例：公開座標由 TBIA 統一模糊化，取至小數點後 1 "
+"保留資料提供者的原始說明，並於其後補充 TBIA 依敏感層級統一模糊化公開坐標的方式（例：公開坐標由 TBIA 統一模糊化，取至小數點後 1 "
 "位）；兩者皆無時為空值。"
 msgstr ""
 "Keeps the original description from the data provider, followed by how TBIA "
 "generalized the public coordinates according to the sensitivity category "
-"(e.g. \"公開座標由 TBIA 統一模糊化，取至小數點後 1 位\", i.e. rounded to 1 decimal place); "
+"(e.g. \"公開坐標由 TBIA 統一模糊化，取至小數點後 1 位\", i.e. rounded to 1 decimal place); "
 "empty if neither applies."
 
 #: data/field_doc.py

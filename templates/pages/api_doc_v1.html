@@ -307,7 +307,7 @@
                                     <tr>
                                         <td>boundedBy</td>
                                         <td>string</td>
-                                        <td>{% trans '取得指定四邊形座標範圍內物種出現紀錄網格資料，輸入值={最大經度},{最大緯度},{最小經度},{最小緯度}' %}</td>
+                                        <td>{% trans '取得指定四邊形坐標範圍內物種出現紀錄網格資料，輸入值={最大經度},{最大緯度},{最小經度},{最小緯度}' %}</td>
                                         <td>
                                             <a href="/api/v1/occurrence?boundedBy=122,24,121,23&from_example=1" target="_blank">/api/v1/occurrence?boundedBy=122,24,121,23</a>
                                         </td>
@@ -315,7 +315,7 @@
                                     <tr>
                                         <td>polygon</td>
                                         <td>string</td>
-                                        <td>{% trans '取得指定多邊形座標範圍內出現紀錄資料，僅支援WKT格式' %}</td>
+                                        <td>{% trans '取得指定多邊形坐標範圍內出現紀錄資料，僅支援WKT格式' %}</td>
                                         <td>
                                             <a href="/api/v1/occurrence?polygon=POLYGON ((120.761719 23.755182, 120.772705 23.543845, 121.135254 23.5237, 121.135254 23.755182, 120.761719 23.755182))&from_example=1" target="_blank">/api/v1/occurrence?polygon=POLYGON ((120.761719 23.755182, 120.772705 23.543845, 121.135254 23.5237, 121.135254 23.755182, 120.761719 23.755182))</a>
                                         </td>
@@ -323,7 +323,7 @@
                                     <tr>
                                         <td>circle</td>
                                         <td>string</td>
-                                        <td>{% trans '取得指定圓形座標範圍內出現紀錄資料輸入值={經度},{緯度},{半徑}，半徑單位為公里' %}</td>
+                                        <td>{% trans '取得指定圓形坐標範圍內出現紀錄資料輸入值={經度},{緯度},{半徑}，半徑單位為公里' %}</td>
                                         <td>
                                             <a href="/api/v1/occurrence?circle=122.51,24.9,10&from_example=1" target="_blank">/api/v1/occurrence?circle=122.51,24.9,10</a>
                                         </td>
@@ -446,7 +446,7 @@
                                     </tr>
                                     <tr>
                                         <td>coordinatePrecision</td>
-                                        <td>{% trans '座標模糊化程度' %}</td>
+                                        <td>{% trans '坐標模糊化程度' %}</td>
                                         <td>string</td>
                                         <td>
                                             {% if LANGUAGE_CODE == 'en-us' %}
@@ -459,13 +459,13 @@
                                     </tr>
                                     <tr>
                                         <td>coordinateUncertaintyInMeters</td>
-                                        <td>{% trans '座標誤差（公尺）' %}</td>
+                                        <td>{% trans '坐標誤差（公尺）' %}</td>
                                         <td>string</td>
                                         <td></td>
                                     </tr>
                                     <tr>
                                         <td>dataGeneralizations</td>
-                                        <td>{% trans '座標是否有模糊化' %}</td>
+                                        <td>{% trans '坐標是否有模糊化' %}</td>
                                         <td>boolean</td>
                                         <td></td>
                                     </tr>
@@ -615,7 +615,7 @@
                                     </tr>
                                     <tr>
                                         <td>verbatimCoordinateSystem</td>
-                                        <td>{% trans '座標系統' %}</td>
+                                        <td>{% trans '坐標系統' %}</td>
                                         <td>string</td>
                                         <td></td>
                                     </tr>
@@ -1044,7 +1044,7 @@
                                             boundedBy<span class="req-tag">{% trans '必填' %}</span>
                                         </td>
                                         <td>string</td>
-                                        <td>{% trans '取得指定四邊形座標範圍內物種出現紀錄網格資料，輸入值={最大經度},{最大緯度},{最小經度},{最小緯度}' %}</td>
+                                        <td>{% trans '取得指定四邊形坐標範圍內物種出現紀錄網格資料，輸入值={最大經度},{最大緯度},{最小經度},{最小緯度}' %}</td>
                                         <td>
                                             <a href="/api/v1/map?boundedBy=122,23,121,22&grid=1&from_example=1" target="_blank">/api/v1/map?boundedBy=122,23,121,22&grid=1</a>
                                         </td>
@@ -1112,7 +1112,7 @@
 
                                 </table>
                                 <div class="api-note">
-                                    <p>{% trans '因應效能考量，四邊形座標範圍需搭配網格大小（grid）使用。若您需要較大的地理範圍，請先切割成較小範圍分次取得。' %}</p>
+                                    <p>{% trans '因應效能考量，四邊形坐標範圍需搭配網格大小（grid）使用。若您需要較大的地理範圍，請先切割成較小範圍分次取得。' %}</p>
                                     <table class="grid-table">
                                         <thead>
                                             <tr>

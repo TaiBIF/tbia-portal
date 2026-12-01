@@ -18,7 +18,7 @@ DATASET_DOWNLOAD_COLUMNS = API_DATASET_FIELDS
 DOWNLOAD_REMARKS = {
     'verbatimLongitude': _('來源提供的原始經度。如該筆紀錄經模糊化處理，本欄位為空值。'),
     'verbatimLatitude': _('來源提供的原始緯度。如該筆紀錄經模糊化處理，本欄位為空值。'),
-    'dataGeneralizations': _('保留資料提供者的原始說明，並於其後補充 TBIA 依敏感層級統一模糊化公開座標的方式（例：公開座標由 TBIA 統一模糊化，取至小數點後 1 位）；兩者皆無時為空值。'),
+    'dataGeneralizations': _('保留資料提供者的原始說明，並於其後補充 TBIA 依敏感層級統一模糊化公開坐標的方式（例：公開坐標由 TBIA 統一模糊化，取至小數點後 1 位）；兩者皆無時為空值。'),
     'decimalLongitude': _('校正後十進位制經度坐標，大地基準採用 EPSG:4326 (WGS84)。如該筆紀錄經模糊化處理，為模糊化後的值。'),
     'decimalLatitude': _('校正後十進位制緯度坐標，大地基準採用 EPSG:4326 (WGS84)。如該筆紀錄經模糊化處理，為模糊化後的值。'),
     'county': _('十進位坐標所在的直轄市或省轄縣市。如該筆紀錄經模糊化處理，依模糊化後坐標推算。'),

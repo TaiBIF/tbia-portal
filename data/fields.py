@@ -181,8 +181,8 @@ _RECORD_LABELS = {
     'lon': '經度',
     'lat': '緯度',
     'verbatimSRS': '空間參考系統',
-    'verbatimCoordinateSystem': '座標系統',
-    'coordinateUncertaintyInMeters': '座標誤差（公尺）',
+    'verbatimCoordinateSystem': '坐標系統',
+    'coordinateUncertaintyInMeters': '坐標誤差（公尺）',
     'dataGeneralizations': '模糊化方式說明',  # 7.1：v2 為文字說明，標籤同 API
     'basisOfRecord': '紀錄類型',
     'datasetName': '資料集名稱',

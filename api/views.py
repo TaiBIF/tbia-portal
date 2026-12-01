@@ -623,7 +623,7 @@ def map(request):
             fq_list += [f'municipality:{solr_quote(municipality)}']
 
         # 網格大小 // 需搭配地理範圍
-        # 先統一使用模糊化座標
+        # 先統一使用模糊化坐標
         if grid := req.get('grid', 1):
 
             try:

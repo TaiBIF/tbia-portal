@@ -46,7 +46,7 @@
         <div class="txt_area"> 
           <select class="w-50" name="type" id="issue_type" placeholder="{% trans '請選擇問題類型' %}">
             <option value="1">{% trans '學名錯誤' %}</option>
-            <option value="2">{% trans '座標錯誤' %}</option>
+            <option value="2">{% trans '坐標錯誤' %}</option>
             <option value="3">{% trans '其他' %}</option>
           </select>				
         </div>
@@ -287,7 +287,7 @@
             {% endif %}
           </li>
           <li>
-            <h3>{% trans '座標誤差（公尺）' %}{% trans '：' %}</h3>
+            <h3>{% trans '坐標誤差（公尺）' %}{% trans '：' %}</h3>
             <p>{{ row.coordinateUncertaintyInMeters }}</p>
           </li>
           <li>
@@ -305,7 +305,7 @@
             <p>{% trans row.dataGeneralizations %}</p>
           </li>
           <li>
-            <h3>{% trans '座標系統' %}{% trans '：' %}</h3>
+            <h3>{% trans '坐標系統' %}{% trans '：' %}</h3>
             <p>{{ row.verbatimCoordinateSystem }}</p>
           </li>
           <li>

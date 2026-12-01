@@ -247,7 +247,7 @@ class FormatTest(unittest.TestCase):
         'decimalLatitude': 23.1, 'decimalLongitude': 121.1, 'county': '臺東縣', 'countyCode': '10014',
         'rawDecimalLatitude': 23.12345, 'rawDecimalLongitude': 121.12345, 'rawCounty': '花蓮縣',
         'rawCountyCode': '10015', 'rawVerbatimLatitude': '23.12345', 'taxonRank': 'subspecies',
-        'tbiaPartnerID': 'p1', 'dataGeneralizations': '公開座標由 TBIA 統一模糊化，取至小數點後 1 位',
+        'tbiaPartnerID': 'p1', 'dataGeneralizations': '公開坐標由 TBIA 統一模糊化，取至小數點後 1 位',
         'locality': '', 'year': 2024,
     }
 

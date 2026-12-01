@@ -92,11 +92,11 @@ OCCURRENCE_PARAMS = [
      '/api/v2/occurrence?county=臺東縣'),
     ('municipality', 'string', _('取得指定行政區的出現紀錄資料，本參數最細支援至鄉/鎮/市/區層級。'),
      '/api/v2/occurrence?municipality=綠島鄉'),
-    ('boundedBy', 'string', _('取得指定四邊形座標範圍內出現紀錄資料，輸入值=<code>{最大經度},{最大緯度},{最小經度},{最小緯度}</code>。'),
+    ('boundedBy', 'string', _('取得指定四邊形坐標範圍內出現紀錄資料，輸入值=<code>{最大經度},{最大緯度},{最小經度},{最小緯度}</code>。'),
      '/api/v2/occurrence?boundedBy=122,23,121,22'),
-    ('polygon', 'string', _('取得指定多邊形座標範圍內的出現紀錄資料。僅支援有效且閉合的 WKT <code>POLYGON</code> 格式。'),
+    ('polygon', 'string', _('取得指定多邊形坐標範圍內的出現紀錄資料。僅支援有效且閉合的 WKT <code>POLYGON</code> 格式。'),
      '/api/v2/occurrence?polygon=POLYGON((121 22,122 22,122 23,121 23,121 22))'),
-    ('circle', 'string', _('取得指定圓形座標範圍內的出現紀錄資料，輸入值=<code>{經度},{緯度},{半徑}</code>。半徑單位為公里，須大於 0 且不超過 25，可為小數。'),
+    ('circle', 'string', _('取得指定圓形坐標範圍內的出現紀錄資料，輸入值=<code>{經度},{緯度},{半徑}</code>。半徑單位為公里，須大於 0 且不超過 25，可為小數。'),
      '/api/v2/occurrence?circle=121.5,23.5,10'),
     ('created', 'date', _('取得指定資料建立時間的出現紀錄資料，日期格式：<code>YYYYMMDD</code>（以日期為粒度，自動比對當日整段時間）。支援單一值或<a class="col_blue" href="#range-query-area">區間查詢</a>。'),
      '/api/v2/occurrence?created=20240101,20241231'),
@@ -126,7 +126,7 @@ DATASET_PARAMS = [
 ]
 
 MAP_PARAMS = [
-    ('boundedBy', 'string', _('取得指定四邊形座標範圍內物種出現紀錄網格資料，輸入值=<code>{最大經度},{最大緯度},{最小經度},{最小緯度}</code>。經緯度跨度不得超過網格允許之最大跨度。'),
+    ('boundedBy', 'string', _('取得指定四邊形坐標範圍內物種出現紀錄網格資料，輸入值=<code>{最大經度},{最大緯度},{最小經度},{最小緯度}</code>。經緯度跨度不得超過網格允許之最大跨度。'),
      '/api/v2/map?boundedBy=122,24,121,23&grid=1', True),
     ('grid', 'integer', _('網格大小，提供 1、5、10、100 公里網格。'),
      '/api/v2/map?boundedBy=122,24,121,23&grid=5', True),
@@ -206,7 +206,7 @@ OCCURRENCE_FIELDS = [
     ('verbatimSRS', _('原始大地基準'), 'string', _('原始經度及原始緯度欄位使用之大地基準（空間參考系統）。')),
     ('geodeticDatum', _('大地基準'), 'string', _('十進位經度與十進位緯度採用之大地基準，採用 EPSG:4326 (WGS84)。')),
     ('coordinateUncertaintyInMeters', _('以公尺為單位的坐標誤差'), 'number', _('以公尺為單位的坐標誤差，給定涵蓋實際調查對象所在位置的最小圓形區域半徑。')),
-    ('dataGeneralizations', _('模糊化方式說明'), 'string', _('保留資料提供者的原始說明，並於其後補充 TBIA 依敏感層級統一模糊化公開座標的方式（例：公開座標由 TBIA 統一模糊化，取至小數點後 1 位）；兩者皆無時為空值。限制型 API 的座標為原始值，本欄內容與公開 API 相同。')),
+    ('dataGeneralizations', _('模糊化方式說明'), 'string', _('保留資料提供者的原始說明，並於其後補充 TBIA 依敏感層級統一模糊化公開坐標的方式（例：公開坐標由 TBIA 統一模糊化，取至小數點後 1 位）；兩者皆無時為空值。限制型 API 的坐標為原始值，本欄內容與公開 API 相同。')),
     ('decimalLongitude', _('十進位經度'), 'number', _('校正後十進位制經度坐標，大地基準採用 EPSG:4326 (WGS84)。公開 API 為模糊化後的值；限制型 API 為原始值。')),
     ('decimalLatitude', _('十進位緯度'), 'number', _('校正後十進位制緯度坐標，大地基準採用 EPSG:4326 (WGS84)。公開 API 為模糊化後的值；限制型 API 為原始值。')),
     ('countryCode', _('國家代碼'), 'string', _('國家標準代碼，遵循 ISO 3166-1 alpha-2 二位字母代碼。')),
