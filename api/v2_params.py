@@ -17,6 +17,7 @@ from data.search_params import (
     parse_range, parse_circle, TAXON_GROUPS, HABITAT_PARAM, NATIVENESS, PROTECTED_STATUS,
     TYPE_STATUS, MEDIA_TYPES, BASIS_OF_RECORD, RANK_EN_TO_SOLR, RANK_SOLR_TO_EN, INFRASPECIES_RANKS,
     SOURCE_DATABASE_RENAME, to_source_database, taxon_rank_v2, taxon_group_by_habitat,
+    normalize_sensitive_category,
 )
 from data.fields import API_OCCURRENCE_FIELDS, RESTRICTED_OVERRIDE, API_DATASET_FIELDS
 
@@ -279,6 +280,7 @@ def format_occurrence(doc, restricted, partner_names):
     for f in ('created', 'modified'):
         out[f] = format_solr_date(out[f])
     out['taxonRank'] = taxon_rank_v2(out['taxonRank'])
+    out['sensitiveCategory'] = normalize_sensitive_category(out['sensitiveCategory'])   # 12/2
     out['taxonGroupByHabitat'] = taxon_group_by_habitat(lambda f: _first(doc.get(f)))   # 11/26
     pid = out['tbiaPartnerID']
     out['partnerName'] = partner_names.get(str(pid)) or None if pid else None

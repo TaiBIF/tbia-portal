@@ -44,7 +44,7 @@ from data.search_params import (
     old_taxon_group_map_c, taxon_group_map_c, split_group_map, SOURCE_DATABASE_RENAME, to_source_database,
     normalize_pairs, canonical_pairs, parse_range, parse_circle, HABITAT_PARAM, TYPE_STATUS,
     TAXON_RANK_GROUPS, INFRASPECIES_RANKS, RANK_SOLR_VALUE, VALID_TAXON_RANKS, taxon_rank_v2,
-    taxon_group_by_habitat,
+    taxon_group_by_habitat, normalize_sensitive_category, sensitive_category_variants,
 )
 from data.fields import (
     TAXON_FACETS, TAXON_KEYWORD_FIELDS, NAME_SEARCH_FIELDS, SOURCE_NAME_FIELDS,
@@ -457,6 +457,8 @@ def format_species_download(taxa_docs):
                 row[out] = SPECIES_NATIVENESS_FIX.get(str(v), str(v))
             elif out == 'taiwanRedListCategory':
                 row[out] = TAIWAN_RED_LIST_FIX.get(str(v), str(v))
+            elif out == 'suggestedSensitiveCategory':
+                row[out] = normalize_sensitive_category(str(v))
             else:
                 row[out] = v
         rows.append(row)
@@ -477,6 +479,7 @@ def write_download_rows(chunks, writer, out_cols, public_writer=None):
     picks = [pos.get(c) for c in out_cols]
     date_idx = [k for k, c in enumerate(out_cols) if c in ('created', 'modified')]
     rank_idx = out_cols.index('taxonRank') if 'taxonRank' in out_cols else None
+    sens_idx = out_cols.index('sensitiveCategory') if 'sensitiveCategory' in out_cols else None
     # (輸出欄位位置, raw 欄位在 Solr 結果的位置)：只有這次查詢真的取了 raw 欄位才會有
     overrides = [(out_cols.index(c), pos[r]) for c, r in RESTRICTED_OVERRIDE.items() if c in out_cols and r in pos]
     # partnerName 不在 Solr：由 tbiaPartnerID 帶入
@@ -493,6 +496,8 @@ def write_download_rows(chunks, writer, out_cols, public_writer=None):
             new[k] = format_solr_date(new[k])
         if rank_idx is not None and new[rank_idx]:
             new[rank_idx] = taxon_rank_v2(new[rank_idx])
+        if sens_idx is not None and new[sens_idx]:
+            new[sens_idx] = normalize_sensitive_category(new[sens_idx])
         if partner_names and new[id_idx]:
             new[name_idx] = partner_names.get(new[id_idx], '')
         if habitat_idx is not None:
@@ -1056,7 +1061,8 @@ def create_search_query(req_dict, get_raw_map=False):
         if val == '無':
             query_list += [f'-(-sensitiveCategory:{val} sensitiveCategory:*)']
         else:
-            query_list += [f'sensitiveCategory:{solr_quote(val)}']
+            vals = sensitive_category_variants(val)   # 坐標不開放 / 座標不開放 視同（12/2）
+            query_list += ['sensitiveCategory:(' + ' OR '.join(solr_quote(v) for v in vals) + ')']
 
     # taxonRank：v2 值首字大寫，Solr 維持 TaiCOL 小寫（D26）
     if val := req_dict.get('taxonRank'):
@@ -1864,6 +1870,8 @@ def create_data_detail(id, user_id, record_type):
     row = row.replace({np.nan: '', 'nan': ''})
     row = row.to_dict('records')
     row = row[0]
+    if row.get('sensitiveCategory'):
+        row['sensitiveCategory'] = normalize_sensitive_category(row['sensitiveCategory'])
 
     if record_type == 'col':
         link_prefix = 'collection'
@@ -2013,6 +2021,8 @@ def create_data_table(docs, user_id, obv_str, has_image=None):
     rows = []
     get_raw_map = if_raw_map(user_id)  # 原本每一列都查一次 DB
 
+    if 'sensitiveCategory' in docs.columns:
+        docs['sensitiveCategory'] = docs['sensitiveCategory'].map(normalize_sensitive_category)
     for i in docs.index:
         docs = docs.replace({np.nan:None})
         row = docs.iloc[i]

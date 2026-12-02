@@ -213,6 +213,22 @@ RANK_SOLR_VALUE = {k: _solr_term(rank_solr_value(k)) for k, _, _ in TAICOL_RANKS
 VALID_TAXON_RANKS = {g[0] for g in TAXON_RANK_GROUPS} | {r[0] for g in TAXON_RANK_GROUPS for r in g[2]}
 NATIVENESS = ['native', 'naturalized', 'invasive', 'cultured']
 PROTECTED_STATUS = ['I', 'II', 'III', 'CHPA']
+# 敏感層級（12/2 Kim）：標準寫法「坐標不開放」；資料與輸入的「座標不開放」視同
+# （12/1 前匯出的 records、TaiCOL 的 taxa core、TBN 仍是「座標」；datahub 之後匯入／匯出會轉成標準寫法）
+SENSITIVE_CATEGORY_ALIASES = {'座標不開放': '坐標不開放'}
+
+
+def normalize_sensitive_category(value):
+    """輸出用：舊寫法轉標準寫法；非字串原樣回傳"""
+    return SENSITIVE_CATEGORY_ALIASES.get(value, value) if isinstance(value, str) else value
+
+
+def sensitive_category_variants(value):
+    """查詢用：任一寫法 → [標準寫法, 舊寫法...]，Solr 兩種都查"""
+    v = normalize_sensitive_category(value)
+    return [v] + [k for k, std in SENSITIVE_CATEGORY_ALIASES.items() if std == v]
+
+
 TYPE_STATUS = ['HOLOTYPE', 'PARATYPE', 'ISOTYPE', 'ALLOTYPE', 'SYNTYPE', 'LECTOTYPE',
                'PARALECTOTYPE', 'NEOTYPE', 'TOPOTYPE']
 MEDIA_TYPES = ['image', 'video', 'audio']

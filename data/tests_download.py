@@ -66,7 +66,7 @@ class SpeciesDownloadTest(unittest.TestCase):
     def test_other_values_as_is(self):
         row = self.one(cites='I/II/NC', iucn='LR/cd', redlist='DD', sensitive='座標不開放')
         self.assertEqual((row['citesAppendix'], row['iucnRedListCategory'], row['taiwanRedListCategory'],
-                          row['suggestedSensitiveCategory']), ('I/II/NC', 'LR/cd', 'DD', '座標不開放'))
+                          row['suggestedSensitiveCategory']), ('I/II/NC', 'LR/cd', 'DD', '坐標不開放'))
 
     def test_taiwan_red_list(self):
         # 11/26：taxa core 的國家評估代碼 NCR 等 → CR 等；其他值不變

@@ -5592,8 +5592,8 @@ msgstr "<code>I</code> (endangered), <code>II</code> (rare and valuable), <code>
 msgid "建議敏感層級"
 msgstr "Suggested Sensitive Category"
 
-msgid "依據生物多樣性敏感資料開放作業原則標準，建議該物種適用的敏感層級類別，值為「輕度」「重度」「縣市」「座標不開放」；非敏感物種為空值。"
-msgstr "The sensitivity category suggested for the taxon under the guidelines for opening sensitive biodiversity data: 輕度 (minor), 重度 (severe), 縣市 (county / city) or 座標不開放 (coordinates withheld); empty if not sensitive."
+msgid "依據生物多樣性敏感資料開放作業原則標準，建議該物種適用的敏感層級類別，值為「輕度」「重度」「縣市」「坐標不開放」（舊寫法「座標不開放」視同）；非敏感物種為空值。"
+msgstr "The sensitivity category suggested for the taxon under the guidelines for opening sensitive biodiversity data: 輕度 (minor), 重度 (severe), 縣市 (county / city) or 坐標不開放 (coordinates withheld; the older spelling 座標不開放 is treated the same); empty if not sensitive."
 
 msgid "CITES 附錄"
 msgstr "CITES Appendix"
