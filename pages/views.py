@@ -8,7 +8,7 @@ from django.utils import timezone, translation
 from django.utils.translation import get_language, gettext
 from django.db.models import Q
 from data.utils import get_page_list, get_resource_cate
-from conf.settings import SOLR_PREFIX, env, SOLR_TIMEOUT
+from conf.settings import SOLR_PREFIX, env, SOLR_TIMEOUT, RECORDS_URL
 from conf.utils import notif_map, scheme
 from pages.templatetags.tags import process_text_variants
 from pages.models import *
@@ -116,6 +116,12 @@ def policy(request):
 
 def terms(request):
     return render(request, 'pages/terms.html')
+
+
+def data_fields(request):
+    """7.1：下載檔案欄位說明（取代 /media 的資料／名錄欄位說明文件 PDF），內容在 data/field_doc.py"""
+    from data.field_doc import field_doc_context
+    return render(request, 'pages/data_fields.html', field_doc_context())
 
 
 def update_is_read(request):
@@ -301,14 +307,14 @@ def index(request):
     # count of data
 
     count_occurrence = 0
-    response = requests.get(f'{SOLR_PREFIX}tbia_records/select?q=*:*&rows=0', timeout=SOLR_TIMEOUT)
+    response = requests.get(f'{RECORDS_URL}?q=*:*&rows=0', timeout=SOLR_TIMEOUT)
     if response.status_code == 200:
         count_occurrence = response.json()['response']['numFound']
 
     count_occurrence = "{:,}".format(count_occurrence)
 
     count_collection = 0
-    response = requests.get(f'{SOLR_PREFIX}tbia_records/select?q=*:*&rows=0&fq=recordType:col', timeout=SOLR_TIMEOUT)
+    response = requests.get(f'{RECORDS_URL}?q=*:*&rows=0&fq=recordType:col', timeout=SOLR_TIMEOUT)
     if response.status_code == 200:
         count_collection = response.json()['response']['numFound']
 

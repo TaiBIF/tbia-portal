@@ -12,13 +12,17 @@ from urllib import parse
 from datetime import datetime, timedelta
 from django.shortcuts import render
 from django.http import HttpResponse
-from conf.settings import SOLR_PREFIX, datahub_db_settings, SOLR_TIMEOUT
+from conf.settings import SOLR_PREFIX, datahub_db_settings, SOLR_TIMEOUT, RECORDS_V1_URL
 from conf.utils import scheme
 from api.models import APIkey
 from manager.models import SearchCount
-from data.utils import (solr_quote, download_cols, sensitive_cols, download_cols_with_sensitive,
-                        background_search_stat, old_taxon_group_map_c, taxon_group_map_c,
-                        split_group_map, get_map_geojson, create_search_query, build_stat_query_string, datahub_conn)
+from data.utils import (solr_quote, background_search_stat, old_taxon_group_map_c, taxon_group_map_c,
+                        split_group_map, get_map_geojson, build_stat_query_string, datahub_conn)
+# [V1-API-REMOVE] v1 API 讀凍結的 tbia_records_v1：查詢條件與欄位清單用 v1 的凍結版本（D29）
+from api.v1_query import (create_search_query_v1 as create_search_query,
+                          DOWNLOAD_COLS_V1 as download_cols,
+                          DOWNLOAD_COLS_WITH_SENSITIVE_V1 as download_cols_with_sensitive,
+                          SENSITIVE_COLS_V1 as sensitive_cols)
 
 
 def pop_internal_flags(request):
@@ -64,10 +68,35 @@ def check_coor(lon,lat):
 
 
 def api_doc(request):
+    """5.5：API v2 說明頁，內容在 api/doc_v2.py"""
+    from api.doc_v2 import doc_context
+    from data.utils import source_database_map
+    return render(request, 'pages/api_doc.html', doc_context(list(source_database_map.keys())))
+
+
+# [V1-API-REMOVE] v1 說明頁（5.5 移到 /api/doc/v1）
+def api_doc_v1(request):
+    from api.doc_v2 import V1_END_DATE, V1_DATA_UPDATED
     from data.utils import rights_holder_map
-    return render(request, 'pages/api_doc.html', {'rights_holder_list': rights_holder_map.keys()})
+    return render(request, 'pages/api_doc_v1.html', {'rights_holder_list': rights_holder_map.keys(),
+                                                     'v1_end_date': V1_END_DATE, 'v1_data_updated': V1_DATA_UPDATED})
 
 
+def partner_info(request):
+    """datahub 匯出 / 更新用：group → tbiaPartnerID、各資料庫 info id 與 dbname。非保密資訊，不需驗證。"""
+    from manager.models import Partner
+    data = []
+    for p in Partner.objects.order_by('id').values('group', 'title', 'tbia_partner_id', 'info'):
+        data.append({
+            'group': p['group'],
+            'partnerName': p['title'],
+            'tbiaPartnerID': str(p['tbia_partner_id']) if p['tbia_partner_id'] else None,  # GBIF 為 null（D2）
+            'databases': [{'id': i.get('id'), 'dbname': i.get('dbname')} for i in (p['info'] or [])],
+        })
+    return HttpResponse(json.dumps({'data': data}, ensure_ascii=False), content_type='application/json')
+
+
+# [V1-API-REMOVE] v1 occurrence API
 def occurrence(request):
 
     final_response = {}
@@ -282,7 +311,7 @@ def occurrence(request):
         if not fq_list:
             aaa = query.pop('filter', None)
 
-        response = requests.post(f'{SOLR_PREFIX}tbia_records/select', data=json.dumps(query), headers={'content-type': "application/json" }, timeout=SOLR_TIMEOUT)
+        response = requests.post(RECORDS_V1_URL, data=json.dumps(query), headers={'content-type': "application/json" }, timeout=SOLR_TIMEOUT)
         response = response.json()
 
         next_cursor = response.get('nextCursorMark')
@@ -333,7 +362,7 @@ def occurrence(request):
         # 記錄在SearchStat（從文件範例網址點進來的不列入統計）
         if not is_from_example:
             if cursor == '*':
-                run_light(background_search_stat, fq_list,'api_occ', query_string)
+                run_light(background_search_stat, fq_list,'api_occ', query_string, True, True)  # [V1-API-REMOVE] 最後一個 True = v1
 
             obj, created = SearchCount.objects.update_or_create(
                     search_location='api_occ'
@@ -350,6 +379,7 @@ def occurrence(request):
     return HttpResponse(json.dumps(final_response, default=str), content_type='application/json')
 
 
+# [V1-API-REMOVE] v1 dataset API
 def dataset(request):
     final_response = {}
 
@@ -541,6 +571,7 @@ def dataset(request):
     return HttpResponse(json.dumps(final_response, default=str), content_type='application/json')
 
 
+# [V1-API-REMOVE] v1 map API
 def map(request):
 
     final_response = {}
@@ -592,7 +623,7 @@ def map(request):
             fq_list += [f'municipality:{solr_quote(municipality)}']
 
         # 網格大小 // 需搭配地理範圍
-        # 先統一使用模糊化座標
+        # 先統一使用模糊化坐標
         if grid := req.get('grid', 1):
 
             try:
@@ -652,7 +683,7 @@ def map(request):
             aaa = query.pop('filter', None)
 
         query_req = json.dumps(query)
-        response = requests.post(f'{SOLR_PREFIX}tbia_records/select?', data=query_req, headers={'content-type': "application/json" }, timeout=SOLR_TIMEOUT)
+        response = requests.post(f'{RECORDS_V1_URL}?', data=query_req, headers={'content-type': "application/json" }, timeout=SOLR_TIMEOUT)
         resp = response.json()
 
         if resp['facets']['count']:

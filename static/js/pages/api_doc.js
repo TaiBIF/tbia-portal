@@ -41,6 +41,38 @@ $(document).ready(function () {
         $('.right-directory').remove();
     }
 
+    // 11/26：錨點跳轉都扣掉固定頁首（offset 同目錄），標題才不會被擋住
+    function headerOffset() {
+        const w = $(window).width();
+        return w <= 999 ? 65 : (w <= 1599 ? 85 : 105);
+    }
+    function scrollToId(id, animate) {
+        const target = document.getElementById(id);
+        if (!target) return false;
+        const top = $(target).offset().top - headerOffset();
+        if (animate) {
+            $('html, body').animate({ scrollTop: top }, 400);
+        } else {
+            $('html, body').scrollTop(top);
+        }
+        return true;
+    }
+
+    // 頁內連結（控制詞彙列表、區間查詢、複合查詢等 href="#…"）：攔下預設跳轉，改用扣掉頁首的捲動，網址列仍更新錨點
+    $apiContent.on('click', 'a[href^="#"]', function (e) {
+        const id = decodeURIComponent(($(this).attr('href') || '').slice(1));
+        if (id && scrollToId(id, true)) {
+            e.preventDefault();
+            if (history.replaceState) history.replaceState(null, '', '#' + id);
+        }
+    });
+
+    // 從其他頁連進來帶錨點（例 /api/doc#vocab-taxonGroup、/data-fields#species-area）：目錄建好後再捲一次
+    if (location.hash.length > 1) {
+        const id = decodeURIComponent(location.hash.slice(1));
+        setTimeout(function () { scrollToId(id, false); }, 0);
+    }
+
     $('.mb-cbtn').on('click', function () {
         $(this).toggleClass('active');
         $('.right-directory ul').slideToggle();
@@ -117,6 +149,7 @@ $(document).ready(function () {
     $('.api-editer .gray-box pre code').each(function () {
         const $code = $(this);
         const raw = $code.text();
+        if (raw.trim()[0] !== '{') return;  // 5.5：只處理 JSON 範例（例：Authorization header 範例不上色）
         const lines = raw.split('\n');
 
         // 跳過第一行算最小縮排（第一行通常緊貼 <code> 沒縮排）
@@ -137,7 +170,7 @@ $(document).ready(function () {
 
         let html = $code.html();
         html = html.replace(/"([^"]+)"(\s*:)/g, '<span class="j-key">"$1"</span>$2');
-        html = html.replace(/:(\s*)([\u4e00-\u9fa5][^\n,]*)/g,
+        html = html.replace(/:(\s*)([\u4e00-\u9fa5A-Za-z][^\n,]*)/g,  // 5.5：英文介面的說明也標成註解色
             ': <span class="j-comment">$2</span>');
         $code.html(html);
     });

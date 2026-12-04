@@ -1,0 +1,13 @@
+{% load i18n %}{% comment %}5.5 API v2 說明頁：控制詞彙表（控制詞彙, 中文名稱）；anchor 為 h4 的 id（11/26，欄位說明連到這裡，見 api/doc_v2.py VOCAB_ANCHORS）{% endcomment %}
+<div class="green_title">
+    <div class="line_mark"></div>
+    <h4{% if anchor %} id="{{ anchor }}"{% endif %}>{{ title }}</h4>
+</div>
+<div class="mb_scroll">
+    <table class="table_style2" cellspacing="0" cellpadding="0" border="0">
+        <tr><td>{% trans '控制詞彙' %}</td><td>{% trans '中文名稱' %}</td></tr>
+        {% for value, zh in items %}
+        <tr><td>{{ value }}</td><td>{{ zh }}</td></tr>
+        {% endfor %}
+    </table>
+</div>
