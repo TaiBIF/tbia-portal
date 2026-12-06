@@ -184,6 +184,7 @@ def submit_sensitive_response(request):
         sdr.status = request.POST.get('status')
         sdr.reviewer_name = request.POST.get('reviewer_name')
         sdr.comment = request.POST.get('comment')
+        sdr.modified = timezone.now()  # 審核時間：check_stuck_tasks 用來計算「審核完成後多久仍未產出」
         sdr.save()
 
     # 確認是不是最後一個單位審核, 如果是的話產生下載檔案
@@ -300,7 +301,13 @@ def partial_transfer_sensitive_response(request):
     return JsonResponse({"status": 'success'}, safe=False)
 
 
-def generate_sensitive_csv(query_id, scheme, host):
+# 延遲寄送說明（一次性補產先前失敗的申請時使用，見 manage.py regenerate_sensitive）
+DELAY_NOTICE = '因本系統先前發生異常，您的申請檔案未能及時產出，現已補產完成並寄出此通知，造成不便，敬請見諒。<br><br>'
+DELAY_NOTICE_EN = ('Due to an earlier issue with our website, the file for your application could not be generated in time. '
+                   'It has now been generated, and we apologize for the delay.<br><br>')
+
+
+def generate_sensitive_csv(query_id, scheme, host, delay_notice=False):
     
     # 只處理 pending（或管理員重新送出的 fail）：避免重新派送或多位審核者同時完成時重複產檔、重複寄信
     if SearchQuery.objects.filter(query_id=query_id, status__in=['pending', 'fail']).exists():
@@ -470,6 +477,9 @@ def generate_sensitive_csv(query_id, scheme, host):
             content = content.replace('請至後台查看','審核意見如下：<br><br>')
             content += comment
             content_en += comment_en
+            if delay_notice:
+                content = DELAY_NOTICE + content
+                content_en = DELAY_NOTICE_EN + content_en
             if sq.status == 'pass':
                 content += f"<br><br>檔案下載連結：{scheme}://{host}/media/download/sensitive/{download_id}.zip"
                 content_en += f"<br><br>Download Link: {scheme}://{host}/media/download/sensitive/{download_id}.zip"

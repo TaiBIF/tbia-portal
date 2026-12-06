@@ -6,6 +6,7 @@ from data.views import generate_sensitive_csv
 from conf.background import run_heavy
 from conf.settings import env
 from django.db.models import Max
+from django.utils import timezone
 
 web_mode = env('ENV')
 if web_mode == 'stag':
@@ -44,7 +45,7 @@ for sdr in overdue_requests:
     sdr.reviewer_name = ''
     # sdr.comment = '未獲得資料管理單位同意'
     sdr.comment = SPECIAL_COMMENTS.get(sdr.partner_id, '未獲得資料管理單位同意')
-
+    sdr.modified = timezone.now()
     sdr.save()
     
     # 確認是不是最後一個單位審核，如果是的話產生下載檔案
