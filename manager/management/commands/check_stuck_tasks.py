@@ -10,6 +10,7 @@
 - 沒有卡住的項目就不寄信；--dry-run 只印出結果
 """
 from datetime import timedelta
+from zoneinfo import ZoneInfo
 
 from django.core.management.base import BaseCommand
 from django.db.models import Max
@@ -18,6 +19,11 @@ from django.utils.html import escape
 
 from conf.settings import env
 from manager.models import SearchQuery, SensitiveDataResponse, User
+
+
+def to_local(t):
+    """資料庫存 UTC（TIME_ZONE='UTC'），顯示時換成台灣時間，與後台一致"""
+    return t.astimezone(ZoneInfo('Asia/Taipei')).strftime('%Y-%m-%d %H:%M')
 
 
 class Command(BaseCommand):
@@ -50,10 +56,11 @@ class Command(BaseCommand):
                 if late.exists():
                     overdue.append((sq, late.order_by('due').first().due))
                 continue  # 審核中，不算卡住
-            # 審核完成時間：最後一次審核；舊資料沒有記錄時用申請時間
-            reviewed = responses.aggregate(t=Max('modified'))['t'] or sq.created
-            if reviewed < cutoff:
-                generating.append((sq, reviewed))
+            # 審核完成時間：最後一次審核；舊資料沒有記錄審核時間，改用申請時間
+            reviewed = responses.aggregate(t=Max('modified'))['t']
+            started = reviewed or sq.created
+            if started < cutoff:
+                generating.append((sq, f'審核完成 {to_local(started)}' if reviewed else f'申請時間 {to_local(started)}（無審核時間紀錄）'))
 
         total = len(downloads) + len(generating) + len(overdue)
         text = self.build_report(downloads, generating, overdue, failed_ids, hours)
@@ -79,7 +86,7 @@ class Command(BaseCommand):
 
     @staticmethod
     def build_report(downloads, generating, overdue, failed_ids, hours):
-        local = lambda t: timezone.localtime(t).strftime('%Y-%m-%d %H:%M')
+        local = to_local
         host = env('PORTAL_HOST', default='')
         plain, html = [], []
 
@@ -101,7 +108,7 @@ class Command(BaseCommand):
             for sq, t in downloads],
             '有失敗紀錄的請至後台重新送出；沒有的請先確認 worker 是否正常（重啟 worker 會補跑中斷的工作）。')
         section('敏感資料：已審核完畢但檔案未產出', [
-            f'{sq.query_id}（#{sq.personal_id}，{sq.user.email}）審核完成 {local(t)}{mark(sq.query_id)}'
+            f'{sq.query_id}（#{sq.personal_id}，{sq.user.email}）{t}{mark(sq.query_id)}'
             for sq, t in generating],
             '有失敗紀錄的請至後台重新送出；沒有的可用 python manage.py regenerate_sensitive <query_id> 重新產出並寄出附延遲說明的通知。')
         section('敏感資料：審核已逾期仍待審核', [
