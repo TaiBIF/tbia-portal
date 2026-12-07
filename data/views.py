@@ -313,20 +313,21 @@ SENSITIVE_STATUS_EN = {
 }
 
 
-def build_download_links_html(scheme, host, category, download_id, anchor, extra_zh='', extra_en=''):
-    """組合中英文下載通知信件的下載連結、保留期限與欄位說明區塊"""
+def build_download_links_html(scheme, host, category, download_id, anchor, extra_notes_zh=(), extra_notes_en=()):
+    """組合中英文下載通知信件的下載連結、欄位說明與注意事項區塊"""
     url = f"{scheme}://{host}/media/download/{category}/{download_id}.zip"
+    notes_zh = ['*下載檔案連結將保留三個月', *extra_notes_zh]
+    notes_en = ['*The download link will be valid for three months.', *extra_notes_en]
+
     zh = (
         f"<br><br>檔案下載連結：{url}"
-        f"<br><br>*下載檔案連結將保留三個月"
-        f"{extra_zh}"
-        f"<br><br>下載檔案欄位說明：{scheme}://{host}/data-fields#{anchor}"
+        f"<br>下載檔案欄位說明：{scheme}://{host}/data-fields#{anchor}"
+        f"<br><br>{'<br>'.join(notes_zh)}"
     )
     en = (
         f"<br><br>Download Link: {url}"
-        f"<br><br>*The download link will be valid for three months."
-        f"{extra_en}"
-        f"<br><br>Field Description for the Downloaded File: {scheme}://{host}/en-us/data-fields#{anchor}"
+        f"<br>Field Description for the Downloaded File: {scheme}://{host}/en-us/data-fields#{anchor}"
+        f"<br><br>{'<br>'.join(notes_en)}"
     )
     return zh, en
 
@@ -475,31 +476,25 @@ def generate_sensitive_csv(query_id, scheme, host, delay_notice=False):
                     partner_name = 'TBIA 臺灣生物多樣性資訊聯盟'
                     partner_name_en = 'Taiwan Biodiversity Information Alliance'
                 status_en = SENSITIVE_STATUS_EN.get(sdr.status, sdr.status.capitalize())
-                comment.append(
-                f"""
-                <b>審核單位：</b>{partner_name}
-                <br>
-                <b>審核者姓名：</b>{sdr.reviewer_name}
-                <br>
-                <b>審核意見：</b>{sdr.comment if sdr.comment else "" }
-                <br>
-                <b>審核結果：</b>{sdr.get_status_display()}
-                """)
+                reviewer = sdr.reviewer_name or '-'
+                review_comment = sdr.comment or '-'
 
+                comment.append(
+                    f"<b>審核單位：</b>{partner_name}<br>"
+                    f"<b>審核者姓名：</b>{reviewer}<br>"
+                    f"<b>審核意見：</b>{review_comment}<br>"
+                    f"<b>審核結果：</b>{sdr.get_status_display()}"
+                )
                 comment_en.append(
-                f"""
-                <b>Reviewing Agency:</b> {partner_name_en}
-                <br>
-                <b>Reviewer:</b> {sdr.reviewer_name}
-                <br>
-                <b>Review Comments:</b> {sdr.comment if sdr.comment else "" }
-                <br>
-                <b>Review Outcome:</b> {status_en}
-                """)
+                    f"<b>Reviewing Agency:</b> {partner_name_en}<br>"
+                    f"<b>Reviewer:</b> {reviewer}<br>"
+                    f"<b>Review Comments:</b> {review_comment}<br>"
+                    f"<b>Review Outcome:</b> {status_en}"
+                )
 
             comment = '<hr>'.join(comment) if comment else ''
             comment_en = '<hr>'.join(comment_en) if comment_en else ''
-            content = content.replace('請至後台查看','審核意見如下：<br><br>')
+            content = content.replace('請至後台查看', '審核意見如下：<br><br>')
             content += comment
             content_en += comment_en
             if delay_notice:
@@ -508,13 +503,14 @@ def generate_sensitive_csv(query_id, scheme, host, delay_notice=False):
             if sq.status == 'pass':
                 links_zh, links_en = build_download_links_html(
                     scheme, host, 'sensitive', download_id, 'occurrence-area',
-                    extra_zh="<br><br>*針對審核結果為「不通過」或「部分通過」之申請，系統仍將提供該部分資料之模糊化後版本",
-                    extra_en="<br><br>*For applications with a review result of 'Not Approved' or 'Partially Approved', the system will still provide a fuzzed version of the data."
+                    extra_notes_zh=('*針對審核結果為「不通過」或「部分通過」之申請，系統仍將提供該部分資料之模糊化後版本',),
+                    extra_notes_en=("*For applications with a review result of 'Not Approved' or 'Partially Approved', the system will still provide a fuzzed version of the data.",)
                 )
                 content += links_zh
                 content_en += links_en
-            # 欄位說明
-            send_notification([sq.user_id],content,'單次使用敏感資料申請結果通知 Your application of non-blurred sensitive data for one-time use is completed',
+
+            content_en = '<br><hr><br>' + content_en
+            send_notification([sq.user_id], content, '單次使用敏感資料申請結果通知 Your application of non-blurred sensitive data for one-time use is completed',
                               content_en=content_en)
 
 
@@ -668,9 +664,9 @@ def generate_download_csv(post_str, user_id, scheme, host, query_id):
     content_en = f'The download of records #{str(nn.content)} is ready.'
     links_zh, links_en = build_download_links_html(scheme, host, 'record', download_id, 'occurrence-area')
     content += links_zh
-    content_en += links_en
+    content_en = '<br><hr><br>' + content_en + links_en
     # 欄位說明
-    send_notification([user_id],content,'下載資料已完成通知 Your TBIA records download is ready', content_en=content_en)
+    send_notification([user_id], content, '下載資料已完成通知 Your TBIA records download is ready', content_en=content_en)
 
 
 # 進階搜尋名錄下載
@@ -760,9 +756,9 @@ def generate_species_csv(post_str, user_id, scheme, host, query_id):
     content_en = f'The download of checklist #{str(nn.content)} is ready.'
     links_zh, links_en = build_download_links_html(scheme, host, 'taxon', download_id, 'species-area')
     content += links_zh
-    content_en += links_en
+    content_en = '<br><hr><br>' + content_en + links_en
     # 欄位說明
-    send_notification([user_id],content,'下載名錄已完成通知 Your TBIA checklist download is ready', content_en=content_en)
+    send_notification([user_id], content, '下載名錄已完成通知 Your TBIA checklist download is ready', content_en=content_en)
 
 
 # 全站搜尋資料下載
@@ -877,9 +873,9 @@ def generate_download_csv_full(post_str, user_id, scheme, host, query_id):
     content_en = f'The download of records #{str(nn.content)} is ready.'
     links_zh, links_en = build_download_links_html(scheme, host, 'record', download_id, 'occurrence-area')
     content += links_zh
-    content_en += links_en
+    content_en = '<br><hr><br>' + content_en + links_en
     # 欄位說明
-    send_notification([user_id],content,'下載資料已完成通知 Your TBIA records download is ready', content_en=content_en)
+    send_notification([user_id], content, '下載資料已完成通知 Your TBIA records download is ready', content_en=content_en)
 
 
 def get_records(request): # 全站搜尋
