@@ -301,10 +301,34 @@ def partial_transfer_sensitive_response(request):
     return JsonResponse({"status": 'success'}, safe=False)
 
 
-# 延遲寄送說明（一次性補產先前失敗的申請時使用，見 manage.py regenerate_sensitive）
+# 延遲寄送說明（補產延遲的申請時使用，見 manage.py regenerate_sensitive）
 DELAY_NOTICE = '因本系統先前發生異常，您的申請檔案未能及時產出，現已補產完成並寄出此通知，造成不便，敬請見諒。<br><br>'
 DELAY_NOTICE_EN = ('Due to an earlier issue with our website, the file for your application could not be generated in time. '
                    'It has now been generated, and we apologize for the delay.<br><br>')
+
+SENSITIVE_STATUS_EN = {
+    'pending': 'Pending',
+    'pass': 'Approved',
+    'fail': 'Not Approved',
+}
+
+
+def build_download_links_html(scheme, host, category, download_id, anchor, extra_zh='', extra_en=''):
+    """組合中英文下載通知信件的下載連結、保留期限與欄位說明區塊"""
+    url = f"{scheme}://{host}/media/download/{category}/{download_id}.zip"
+    zh = (
+        f"<br><br>檔案下載連結：{url}"
+        f"<br><br>*下載檔案連結將保留三個月"
+        f"{extra_zh}"
+        f"<br><br>下載檔案欄位說明：{scheme}://{host}/data-fields#{anchor}"
+    )
+    en = (
+        f"<br><br>Download Link: {url}"
+        f"<br><br>*The download link will be valid for three months."
+        f"{extra_en}"
+        f"<br><br>Field Description for the Downloaded File: {scheme}://{host}/en-us/data-fields#{anchor}"
+    )
+    return zh, en
 
 
 def generate_sensitive_csv(query_id, scheme, host, delay_notice=False):
@@ -450,6 +474,7 @@ def generate_sensitive_csv(query_id, scheme, host, delay_notice=False):
                 else:
                     partner_name = 'TBIA 臺灣生物多樣性資訊聯盟'
                     partner_name_en = 'Taiwan Biodiversity Information Alliance'
+                status_en = SENSITIVE_STATUS_EN.get(sdr.status, sdr.status.capitalize())
                 comment.append(
                 f"""
                 <b>審核單位：</b>{partner_name}
@@ -469,7 +494,7 @@ def generate_sensitive_csv(query_id, scheme, host, delay_notice=False):
                 <br>
                 <b>Review Comments:</b> {sdr.comment if sdr.comment else "" }
                 <br>
-                <b>Review Outcome:</b> {sdr.status.capitalize()}
+                <b>Review Outcome:</b> {status_en}
                 """)
 
             comment = '<hr>'.join(comment) if comment else ''
@@ -481,10 +506,13 @@ def generate_sensitive_csv(query_id, scheme, host, delay_notice=False):
                 content = DELAY_NOTICE + content
                 content_en = DELAY_NOTICE_EN + content_en
             if sq.status == 'pass':
-                content += f"<br><br>檔案下載連結：{scheme}://{host}/media/download/sensitive/{download_id}.zip"
-                content_en += f"<br><br>Download Link: {scheme}://{host}/media/download/sensitive/{download_id}.zip"
-                content += f"<br><br>下載檔案欄位說明：{scheme}://{host}/data-fields#occurrence-area"
-                content_en += f"<br><br>Field Description for the Downloaded File: {scheme}://{host}/en-us/data-fields#occurrence-area"
+                links_zh, links_en = build_download_links_html(
+                    scheme, host, 'sensitive', download_id, 'occurrence-area',
+                    extra_zh="<br><br>*針對審核結果為「不通過」或「部分通過」之申請，系統仍將提供該部分資料之模糊化後版本",
+                    extra_en="<br><br>*For applications with a review result of 'Not Approved' or 'Partially Approved', the system will still provide a fuzzed version of the data."
+                )
+                content += links_zh
+                content_en += links_en
             # 欄位說明
             send_notification([sq.user_id],content,'單次使用敏感資料申請結果通知 Your application of non-blurred sensitive data for one-time use is completed',
                               content_en=content_en)
@@ -636,13 +664,11 @@ def generate_download_csv(post_str, user_id, scheme, host, query_id):
         content = sq.personal_id,
         user_id = user_id
     )
-    content = nn.get_type_display().replace('0000', str(nn.content))
-    content_en = f'The download of records #{str(nn.content)} is ready.<br><br>Download Link: ' + f"{scheme}://{host}/media/download/record/{download_id}.zip <br><br>*The download link will be valid for three months. <br>"
-    content = content.replace("請至後台查看", "")
-    content += f"<br><br>檔案下載連結：{scheme}://{host}/media/download/record/{download_id}.zip"
-    content += f"<br><br>*下載檔案連結將保留三個月<br>"
-    content += f"<br><br>下載檔案欄位說明：{scheme}://{host}/data-fields#occurrence-area"
-    content_en += f"<br><br>Field Description for the Downloaded File: {scheme}://{host}/en-us/data-fields#occurrence-area"
+    content = nn.get_type_display().replace('0000', str(nn.content)).replace("請至後台查看", "")
+    content_en = f'The download of records #{str(nn.content)} is ready.'
+    links_zh, links_en = build_download_links_html(scheme, host, 'record', download_id, 'occurrence-area')
+    content += links_zh
+    content_en += links_en
     # 欄位說明
     send_notification([user_id],content,'下載資料已完成通知 Your TBIA records download is ready', content_en=content_en)
 
@@ -730,13 +756,11 @@ def generate_species_csv(post_str, user_id, scheme, host, query_id):
         user_id = user_id
     )
 
-    content = nn.get_type_display().replace('0000', str(nn.content))
-    content_en = f'The download of checklist #{str(nn.content)} is ready.<br><br>Download Link: ' + f"{scheme}://{host}/media/download/taxon/{download_id}.zip <br><br>*The download link will be valid for three months. <br>"
-    content = content.replace("請至後台查看", "")
-    content += f"<br><br>檔案下載連結：{scheme}://{host}/media/download/taxon/{download_id}.zip"
-    content += f"<br><br>*下載檔案連結將保留三個月<br>"
-    content += f"<br><br>下載檔案欄位說明：{scheme}://{host}/data-fields#species-area"
-    content_en += f"<br><br>Field Description for the Downloaded File: {scheme}://{host}/en-us/data-fields#species-area"
+    content = nn.get_type_display().replace('0000', str(nn.content)).replace("請至後台查看", "")
+    content_en = f'The download of checklist #{str(nn.content)} is ready.'
+    links_zh, links_en = build_download_links_html(scheme, host, 'taxon', download_id, 'species-area')
+    content += links_zh
+    content_en += links_en
     # 欄位說明
     send_notification([user_id],content,'下載名錄已完成通知 Your TBIA checklist download is ready', content_en=content_en)
 
@@ -849,13 +873,11 @@ def generate_download_csv_full(post_str, user_id, scheme, host, query_id):
         user_id = user_id
     )
 
-    content = nn.get_type_display().replace('0000', str(nn.content))
-    content_en = f'The download of records #{str(nn.content)} is ready.<br><br>Download Link: ' + f"{scheme}://{host}/media/download/record/{download_id}.zip <br><br>*The download link will be valid for three months. <br>"
-    content = content.replace("請至後台查看", "")
-    content += f"<br><br>檔案下載連結：{scheme}://{host}/media/download/record/{download_id}.zip <br>"
-    content += f"<br><br>*下載檔案連結將保留三個月<br>"
-    content += f"<br><br>下載檔案欄位說明：{scheme}://{host}/data-fields#occurrence-area"
-    content_en += f"<br><br>Field Description for the Downloaded File: {scheme}://{host}/en-us/data-fields#occurrence-area"
+    content = nn.get_type_display().replace('0000', str(nn.content)).replace("請至後台查看", "")
+    content_en = f'The download of records #{str(nn.content)} is ready.'
+    links_zh, links_en = build_download_links_html(scheme, host, 'record', download_id, 'occurrence-area')
+    content += links_zh
+    content_en += links_en
     # 欄位說明
     send_notification([user_id],content,'下載資料已完成通知 Your TBIA records download is ready', content_en=content_en)
 
