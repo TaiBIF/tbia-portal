@@ -231,11 +231,11 @@
 			<ul class="catalist">
 				<li>
 					<input type="checkbox" class="chebox" id="occ-vernacularName">
-					<p>{% trans '中文名' %}</p>
+					<p>{% trans '校定物種俗名' %}</p>
 				</li>
 				<li>
 					<input type="checkbox" class="chebox" id="occ-scientificName">
-					<p>{% trans '學名' %}</p>
+					<p>{% trans '校定物種學名' %}</p>
 				</li>
 				<li>
 					<input type="checkbox" class="chebox" id="occ-alternative_name_c">
@@ -251,19 +251,19 @@
 				</li>				
 				<li>
 					<input type="checkbox" class="chebox" id="occ-verbatimScientificName">
-					<p>{% trans '來源資料庫使用學名' %}</p>
+					<p>{% trans '原始鑑定物種學名' %}</p>
 				</li>
 				<li>
 					<input type="checkbox" class="chebox" id="occ-verbatimVernacularName">
-					<p>{% trans '來源資料庫使用中文名' %}</p>
+					<p>{% trans '原始鑑定物種俗名' %}</p>
 				</li>				
 				<li>
 					<input type="checkbox" class="chebox" id="occ-verbatimIdentification">
-					<p>{% trans '原始紀錄物種' %}</p>
+					<p>{% trans '原始鑑定物種名稱' %}</p>
 				</li>
 				<li>
 					<input type="checkbox" class="chebox" id="occ-taxonGroup">
-					<p>{% trans '物種類群' %}</p>
+					<p>{% trans '物種類群（以分類區分）' %}</p>
 				</li>
 				<li>
 					<input type="checkbox" class="chebox" id="occ-taxonRank">
@@ -275,7 +275,7 @@
 				</li>
 				<li>
 					<input type="checkbox" class="chebox" id="occ-partnerName">
-					<p>{% trans '夥伴單位' %}</p>
+					<p>{% trans '夥伴單位名稱' %}</p>
 				</li>				
 				<li>
 					<input type="checkbox" class="chebox" id="occ-sourceDatabase">
@@ -283,23 +283,23 @@
 				</li>
 				<li>
 					<input type="checkbox" class="chebox" id="occ-taxonID">
-					<p>{% trans 'TaiCOL物種編號' %}</p>
+					<p>{% trans '臺灣物種名錄物種編號' %}</p>
 				</li>
 				<li>
 					<input type="checkbox" class="chebox" id="occ-verbatimEventDate">
-					<p>{% trans '紀錄日期' %}</p>
+					<p>{% trans '原始調查日期' %}</p>
 				</li>
 				<li>
 					<input type="checkbox" class="chebox" id="occ-county">
-					<p>{% trans '縣市' %}</p>
+					<p>{% trans '直轄市或省轄縣市' %}</p>
 				</li>
 				<li>
 					<input type="checkbox" class="chebox" id="occ-municipality">
-					<p>{% trans '鄉鎮市區' %}</p>
+					<p>{% trans '行政區' %}</p>
 				</li>
 				<li>
 					<input type="checkbox" class="chebox" id="occ-locality">
-					<p>{% trans '出現地' %}</p>
+					<p>{% trans '地點' %}</p>
 				</li>
 				<li>
 					<input type="checkbox" class="chebox" id="occ-organismQuantity">
@@ -311,27 +311,27 @@
 				</li>
 				<li>
 					<input type="checkbox" class="chebox" id="occ-recordedBy">
-					<p>{% trans '記錄者' %}</p>
+					<p>{% trans '記錄者／採集者' %}</p>
 				</li>
 				<li>
 					<input type="checkbox" class="chebox" id="occ-verbatimLongitude">
-					<p>{% trans '經度' %}</p>
+					<p>{% trans '原始經度' %}</p>
 				</li>
 				<li>
 					<input type="checkbox" class="chebox" id="occ-verbatimLatitude">
-					<p>{% trans '緯度' %}</p>
+					<p>{% trans '原始緯度' %}</p>
 				</li>
 				<li>
 					<input type="checkbox" class="chebox" id="occ-verbatimSRS">
-					<p>{% trans '空間參考系統' %}</p>
+					<p>{% trans '原始大地基準' %}</p>
 				</li>
 				<li>
 					<input type="checkbox" class="chebox" id="occ-verbatimCoordinateSystem">
-					<p>{% trans '坐標系統' %}</p>
+					<p>{% trans '原始坐標系統' %}</p>
 				</li>
 				<li>
 					<input type="checkbox" class="chebox" id="occ-coordinateUncertaintyInMeters">
-					<p>{% trans '坐標誤差（公尺）' %}</p>
+					<p>{% trans '以公尺為單位的坐標誤差' %}</p>
 				</li>
 				<li>
 					<input type="checkbox" class="chebox" id="occ-dataGeneralizations">
@@ -351,11 +351,11 @@
 				</li>
 				<li>
 					<input type="checkbox" class="chebox" id="occ-license">
-					<p>{% trans '授權狀況' %}</p>
+					<p>{% trans '資料授權標示或條款' %}</p>
 				</li>
 				<li>
 					<input type="checkbox" class="chebox" id="occ-associatedMedia">
-					<p>{% trans '多媒體' %}</p>
+					<p>{% trans '關聯多媒體' %}</p>
 				</li>
 			</ul>
 			<button class="send_bt sendSelected">{% trans '確認' %}</button>

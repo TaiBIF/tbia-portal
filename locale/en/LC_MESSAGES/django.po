@@ -4979,7 +4979,7 @@ msgid "典藏紀錄唯一識別碼，建議使用 GRSciColl 唯一識別碼。"
 msgstr "Identifier of the collection; a GRSciColl identifier is recommended."
 
 #: api/doc_v2.py
-msgid "地區"
+msgid "地點"
 msgstr "Locality"
 
 #: api/doc_v2.py

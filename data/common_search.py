@@ -414,9 +414,9 @@ def tbia_to_common(req_dict):
     groups = req_dict.getlist('taxonGroup')   # normalize 已展開父類群、轉換英文舊值
     if valid := [g for g in groups if g in TBIA_TAXON_GROUP_TO_COMMON]:
         common['taxon_group'] = ','.join(TBIA_TAXON_GROUP_TO_COMMON[g] for g in valid)
-        ok('物種類群', ','.join(gettext(g) for g in valid))
+        ok('物種類群（以分類區分）', ','.join(gettext(g) for g in valid))
     if invalid := [g for g in groups if g not in TBIA_TAXON_GROUP_TO_COMMON]:
-        ng('物種類群', ','.join(gettext(g) for g in invalid))
+        ng('物種類群（以分類區分）', ','.join(gettext(g) for g in invalid))
 
     # 原生性／保育類：共同規格只有是／否
     if vals := req_dict.getlist('nativeness'):
@@ -448,12 +448,12 @@ def tbia_to_common(req_dict):
     # 行政區
     if county := req_dict.get('county'):
         common['county'] = county
-        ok('縣市', county)
+        ok('直轄市或省轄縣市', county)
         if municipality := req_dict.get('municipality'):
             common['municipality'] = municipality
-            ok('鄉鎮市區', municipality)
+            ok('行政區', municipality)
     elif municipality := req_dict.get('municipality'):
-        ng('鄉鎮市區', municipality)
+        ng('行政區', municipality)
 
     # 資料集
     if d_ids := req_dict.getlist('tbiaDatasetID'):
@@ -505,7 +505,7 @@ def tbia_to_common(req_dict):
         ng('鑑定層級', gettext('種下') if val == 'Infraspecies' else gettext(map_occurrence.get(val.lower(), val)))
 
     if l_list := get_multi(req_dict, 'locality'):
-        ng('出現地', ','.join(l_list))
+        ng('地點', ','.join(l_list))
 
     if r_list := req_dict.getlist('sourceDatabase'):
         ng('來源資料庫', ','.join(r_list))
@@ -518,7 +518,7 @@ def tbia_to_common(req_dict):
         if (val := req_dict.get(i)) and val != 'undefined':
             ng(param_label(i, map_collection) or i, gettext(val))
     if vals := req_dict.getlist('typeStatus'):
-        ng('標本類型', '、'.join(gettext(TYPE_STATUS_LABELS.get(v, v)) for v in vals))
+        ng('典藏模式/引證類型', '、'.join(gettext(TYPE_STATUS_LABELS.get(v, v)) for v in vals))
 
     return common, query_str_list, error_str_list
 
