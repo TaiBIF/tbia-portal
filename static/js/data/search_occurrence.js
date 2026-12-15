@@ -137,7 +137,7 @@ document.getElementById('btn-group-taxonGroup').addEventListener('click', functi
 let selectBox10 = new vanillaSelectBox("#locality",
     {
         search: true,
-        placeHolder: gettext("出現地"),
+        placeHolder: gettext("地點"),
         disableSelectAll: true,
         remote: {
             "onSearch": doSearchLocality, // used for search and init
@@ -156,7 +156,7 @@ let selectBox12 = new vanillaSelectBox("#is_protected", {
 });
 
 let selectBox13 = new vanillaSelectBox("#county", {
-    placeHolder: gettext("縣市"), search: false, disableSelectAll: true,
+    placeHolder: gettext("直轄市或省轄縣市"), search: false, disableSelectAll: true,
 });
 
 $('#county').on('change', function (e) {
@@ -197,7 +197,7 @@ $('#county').on('change', function (e) {
 })
 
 let selectBox14 = new vanillaSelectBox("#municipality", {
-    placeHolder: gettext("鄉鎮市區"), search: false, disableSelectAll: true,
+    placeHolder: gettext("行政區"), search: false, disableSelectAll: true,
 });
 
 function doSearchLocality(what, datasize) {

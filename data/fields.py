@@ -150,45 +150,46 @@ RANK_C_LABELS = {
     (to_record_field(f'{r}_c')): f'{label}中文名' for r, label in RANK_LABELS.items()
 }
 
+# 12/8：與 /data-fields（API v2 回傳欄位名稱）一致；date、lat、lon 等顯示用欄位另取不重複的名稱
 _RECORD_LABELS = {
     'higherTaxa': '較高分類群',
     'taxonGroup': '物種類群（以分類區分）',
-    'scientificName': '學名',
-    'vernacularName': '中文名',
+    'scientificName': '校定物種學名',
+    'vernacularName': '校定物種俗名',
     'alternative_name_c': '中文別名',
     'synonyms': '同物異名',
     'misapplied': '誤用名',
-    'verbatimScientificName': '來源資料庫使用學名',
-    'verbatimVernacularName': '來源資料庫使用中文名',
-    'verbatimIdentification': '原始紀錄物種',
+    'verbatimScientificName': '原始鑑定物種學名',
+    'verbatimVernacularName': '原始鑑定物種俗名',
+    'verbatimIdentification': '原始鑑定物種名稱',
     'habitat': '物種類群（以棲地區分）',
     'taxonRank': '鑑定層級',
     'sensitiveCategory': '敏感層級',
-    'partnerName': '夥伴單位',
+    'partnerName': '夥伴單位名稱',
     'sourceDatabase': '來源資料庫',
-    'taxonID': 'TaiCOL物種編號',
-    'verbatimEventDate': '紀錄日期',
-    'county': '縣市',
-    'municipality': '鄉鎮市區',
+    'taxonID': '臺灣物種名錄物種編號',
+    'verbatimEventDate': '原始調查日期',
+    'county': '直轄市或省轄縣市',
+    'municipality': '行政區',
     'date': '紀錄日期',
-    'locality': '出現地',
+    'locality': '地點',
     'organismQuantity': '數量',
     'quantity': '數量',
     'organismQuantityType': '數量單位',
-    'recordedBy': '記錄者',
-    'verbatimLongitude': '經度',
-    'verbatimLatitude': '緯度',
-    'lon': '經度',
-    'lat': '緯度',
-    'verbatimSRS': '空間參考系統',
-    'verbatimCoordinateSystem': '坐標系統',
-    'coordinateUncertaintyInMeters': '坐標誤差（公尺）',
+    'recordedBy': '記錄者／採集者',
+    'verbatimLongitude': '原始經度',
+    'verbatimLatitude': '原始緯度',
+    'lon': '十進位經度',
+    'lat': '十進位緯度',
+    'verbatimSRS': '原始大地基準',
+    'verbatimCoordinateSystem': '原始坐標系統',
+    'coordinateUncertaintyInMeters': '以公尺為單位的坐標誤差',
     'dataGeneralizations': '模糊化方式說明',  # 7.1：v2 為文字說明，標籤同 API
     'basisOfRecord': '紀錄類型',
     'datasetName': '資料集名稱',
     'resourceContacts': '資料集聯絡人',
-    'license': '授權狀況',
-    'occurrenceID': 'occurrenceID',
+    'license': '資料授權標示或條款',
+    'occurrenceID': '物種出現紀錄編碼',
     'grid_1': '1公里網格編號',
     'grid_5': '5公里網格編號',
     'grid_10': '10公里網格編號',
@@ -196,18 +197,15 @@ _RECORD_LABELS = {
 }
 
 # key 順序即進階搜尋表格的欄位順序；key 是 records v2 欄位（或顯示用欄位，如 date、lat）
-map_occurrence = {'associatedMedia': '多媒體', **RANK_LABELS, **RANK_C_LABELS, **_RECORD_LABELS}
+map_occurrence = {'associatedMedia': '關聯多媒體', **RANK_LABELS, **RANK_C_LABELS, **_RECORD_LABELS}
 
 map_collection = dict(map_occurrence)
 map_collection.update({
-    'verbatimEventDate': '採集日期',
-    'date': '採集日期',
-    'locality': '採集地',
-    'recordedBy': '採集者',
+    # 12/8：典藏標籤與紀錄相同、與 /data-fields 一致（Kim）；只補典藏才有的欄位
     'recordNumber': '採集號',
-    'typeStatus': '標本類型',
-    'preparations': '保存方式',
-    'catalogNumber': '館藏號',
+    'typeStatus': '典藏模式/引證類型',
+    'preparations': '典藏保存方式',
+    'catalogNumber': '典藏機構登錄號',
 })
 
 

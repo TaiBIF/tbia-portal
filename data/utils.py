@@ -845,7 +845,7 @@ def create_query_display(search_dict, lang=None, escape_values=True):
         elif k == 'protectedStatus':
             query += line('保育類等級', '、'.join(gettext(PROTECTED_STATUS_LABELS.get(v, v)) for v in vals))
         elif k == 'typeStatus':
-            query += line('標本類型', '、'.join(gettext(TYPE_STATUS_LABELS.get(v, v)) for v in vals))
+            query += line('典藏模式/引證類型', '、'.join(gettext(TYPE_STATUS_LABELS.get(v, v)) for v in vals))
         elif k == 'hasMedia':
             media = sd.getlist('mediaType') or [sd.get(k)]
             query += line('有無多媒體', '、'.join(gettext(MEDIA_LABELS.get(v, v)) for v in media))
@@ -913,6 +913,25 @@ def search_notices(qd):
     for n in getattr(qd, 'notes', None) or []:
         out.append(gettext(n))
     return out
+
+
+def full_search_query_display(fd, escape_values=True):
+    """全站搜尋下載的搜尋條件（後台下載紀錄、夥伴單位下載報表共用，12/8）：類別、關鍵字、命中欄位、學名。
+       fd 為 parse_query_string 的結果（舊 from_full / search_str 已攤平、key 已換成 v2 欄位名）；
+       escape_values：輸出到網頁時跳脫使用者輸入，轉純文字時傳 False"""
+    _v = (lambda x: html.escape(str(x)) if x is not None else '') if escape_values else (lambda x: '' if x is None else x)
+    sep = gettext('：')
+    record_type = fd.get('record_type')
+    map_dict = map_occurrence if record_type == 'occ' else map_collection
+    lines = []
+    if record_type in ('occ', 'col'):
+        lines.append((gettext('類別'), gettext('物種出現紀錄') if record_type == 'occ' else gettext('自然史典藏')))
+    lines.append((gettext('關鍵字'), _v(fd.get('keyword', ''))))
+    if key := map_dict.get(fd.get('key')):
+        lines.append((gettext(key), _v(fd.get('value', ''))))
+    if fd.get('scientific_name'):
+        lines.append((gettext('校定物種學名'), _v(fd.get('scientific_name'))))
+    return '<br>'.join(f'<b>{label}</b>{sep}{val}' for label, val in lines)
 
 
 def search_again_url(raw_query, search_dict, search_prefix):

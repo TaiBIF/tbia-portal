@@ -36,7 +36,7 @@ from django.db.models import Q, Max, Sum
 from conf.settings import env, MEDIA_ROOT, MEDIA_URL, SOLR_TIMEOUT, RECORDS_URL
 from conf.utils import scheme
 from manager.utils import generate_token, check_due, clean_quill_html, get_sensitive_status, verify_turnstile
-from data.utils import solr_quote, ark_generator, sensitive_cols, if_raw_map, rights_holder_color_map, rights_holder_list, map_collection, map_occurrence, create_query_display, get_page_list, create_query_a, search_again_url, query_a_href, taxon_group_map_c, taxon_group_map_e, create_search_query, parse_query_string, build_query_string, to_int, to_source_database, source_database_aliases
+from data.utils import solr_quote, ark_generator, sensitive_cols, if_raw_map, rights_holder_color_map, rights_holder_list, map_collection, map_occurrence, create_query_display, full_search_query_display, get_page_list, create_query_a, search_again_url, query_a_href, taxon_group_map_c, taxon_group_map_e, create_search_query, parse_query_string, build_query_string, to_int, to_source_database, source_database_aliases
 from api.v1_query import SENSITIVE_COLS_V1  # [V1-API-REMOVE] 舊格式下載檔的敏感欄位名稱
 from api.models import APIkey
 from conf.decorators import system_admin_post_required
@@ -411,16 +411,7 @@ def change_manager_page(request):
             # 新紀錄（只存查詢條件，3.4）以 keyword 判斷
             if fd.get('from_full') == 'yes' or fd.get('keyword'):
                 inner = fd
-
-                if inner.get('record_type') == 'occ':
-                    map_dict = map_occurrence
-                else:
-                    map_dict = map_collection
-                query += f"<b>{gettext('關鍵字')}</b>{gettext('：')}{escape(inner.get('keyword', ''))}"
-                key = map_dict.get(inner.get('key'))
-                query += f"<br><b>{gettext(key)}</b>{gettext('：')}{escape(inner.get('value', ''))}"
-                if inner.get('scientific_name'):
-                    query += f"<br><b>{gettext('學名')}</b>{gettext('：')}{escape(inner.get('scientific_name'))}"
+                query = full_search_query_display(inner)  # 12/15：補「類別」
                 inner.pop('total_count', None)
                 query_a = '/search/full?' + build_query_string(inner)
                 
@@ -1288,17 +1279,9 @@ def download_partner_sensitive_report(request):
                     search_dict = parse_query_string(s[2])
                     if search_dict.get('from_full') == 'yes' or search_dict.get('keyword'):
                         query = '全站搜尋<br>'
-                        inner = search_dict  # parse_query_string 已攤平舊的 search_str（3.4）
-
-                        query += f"關鍵字：{inner.get('keyword', '')}"
-                        if inner.get('record_type') == 'occ':
-                            map_dict = map_occurrence
-                        else:
-                            map_dict = map_collection
-                        key = map_dict.get(inner.get('key'))
-                        query += f"<br>{gettext(key)}：{inner.get('value', '')}"
-                        if inner.get('scientific_name'):
-                            query += f"<br>學名：{inner.get('scientific_name')}"
+                        # parse_query_string 已攤平舊的 search_str（3.4）；12/8 改用共用函式，補「類別」
+                        query += full_search_query_display(search_dict, escape_values=False)
+                        query = query.replace('<b>', '').replace('</b>', '')
                     else:
                         query = '進階搜尋<br>'
                         query += create_query_display(search_dict, escape_values=False)

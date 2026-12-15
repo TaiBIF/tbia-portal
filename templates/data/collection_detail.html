@@ -101,18 +101,18 @@
                 </div>
               {% endif %}
             </div>
-            <h2>{% trans '中⽂名' %}{% trans '：' %}{{ row.vernacularName }}</h2>
-            <h2>{% trans '學名' %}{% trans '：' %}{{ row.formatted_name|safe }}</h2>
+            <h2>{% trans '校定物種俗名' %}{% trans '：' %}{{ row.vernacularName }}</h2>
+            <h2>{% trans '校定物種學名' %}{% trans '：' %}{{ row.formatted_name|safe }}</h2>
             <div class="flex_inf">
               <div class="short">
-                <p>{% trans '來源資料庫使⽤中⽂名' %}{% trans '：' %}{{ row.verbatimVernacularName }}</p>
-                <p>{% trans '來源資料庫使⽤學名' %}{% trans '：' %}{{ row.verbatimScientificName|safe }}</p>
-                <p>{% trans '原始紀錄物種' %}{% trans '：' %}{{ row.verbatimIdentification }}</p>
+                <p>{% trans '原始鑑定物種俗名' %}{% trans '：' %}{{ row.verbatimVernacularName }}</p>
+                <p>{% trans '原始鑑定物種學名' %}{% trans '：' %}{{ row.verbatimScientificName|safe }}</p>
+                <p>{% trans '原始鑑定物種名稱' %}{% trans '：' %}{{ row.verbatimIdentification }}</p>
               </div>
               {% if row.taxonID %}
                 <div class="tooltip-wrapper" data-tooltip="{% trans '點擊查看此物種的分類資訊' %}">
                   <a class="code" target="_blank" href="https://taicol.tw/taxon/{{ row.taxonID }}">
-                    {% trans 'TaiCOL物種編號' %}{% trans '：' %}{{ row.taxonID }}
+                    {% trans '臺灣物種名錄物種編號' %}{% trans '：' %}{{ row.taxonID }}
                     <i class="fa-solid fa-arrow-up-right-from-square icon-size ml-5px"></i>
                   </a>
                 </div>
@@ -148,7 +148,7 @@
                       <img alt="{% trans '多媒體無法正常顯示' %}" title="{% trans '多媒體無法正常顯示' %}" class="imgarea" src="{{ am.img }}">
                     {% endif %}
                     <p class="bottom-right">
-                      {% trans '多媒體授權' %}{% trans '：' %}
+                      {% trans '多媒體資料授權標示或條款' %}{% trans '：' %}
                       {% if am.license %}
                         {{ am.license }}
                       {% else %}
@@ -173,15 +173,15 @@
           <div class="whcont">
             <ul class="inforall">
               <li>
-                <h3>{% trans '入口網ID' %}{% trans '：' %}</h3>
+                <h3>{% trans 'TBIA物種出現紀錄編碼' %}{% trans '：' %}</h3>
                 <p>{{ row.id }}</p>
               </li>
               <li>
-                <h3>{% trans 'occurrenceID' %}{% trans '：' %}</h3>
+                <h3>{% trans '物種出現紀錄編碼' %}{% trans '：' %}</h3>
                 <p>{% trans row.occurrenceID %}</p>
               </li>
               <li>
-                <h3>{% trans '館藏號' %}{% trans '：' %}</h3>
+                <h3>{% trans '典藏機構登錄號' %}{% trans '：' %}</h3>
                 <p>{{ row.catalogNumber }}</p>
               </li>
               <li>
@@ -189,11 +189,11 @@
                 <p>{% trans row.taxonRank %}</p>
               </li>
               <li>
-                <h3>{% trans '採集者' %}{% trans '：' %}</h3>
+                <h3>{% trans '記錄者／採集者' %}{% trans '：' %}</h3>
                 <p>{{ row.recordedBy }}</p>
               </li>
               <li>
-                <h3>{% trans '標本類型' %}{% trans '：' %}</h3>
+                <h3>{% trans '典藏模式/引證類型' %}{% trans '：' %}</h3>
                 <p>{{ row.typeStatus }}</p>
               </li>
               <li>
@@ -201,12 +201,12 @@
                 <p>{{ row.recordNumber }}</p>
               </li>
               <li>
-                <h3>{% trans '採集日期' %}{% trans '：' %}</h3>
+                <h3>{% trans '紀錄日期' %}{% trans '：' %}</h3>
                 {% if row.date != None and row.verbatimEventDate != row.date %}
                   <p>
                     {{ row.date }}
                     <br>
-                    <small class="color-silver">[{% trans '原始採集日期' %}] {{ row.verbatimEventDate }}</small>
+                    <small class="color-silver">[{% trans '原始調查日期' %}] {{ row.verbatimEventDate }}</small>
                   </p>
                 {% elif row.date != None and row.verbatimEventDate == row.date %}
                   <p>{{ row.date }}</p>
@@ -214,18 +214,18 @@
                   <p>
                     ---
                     <br>
-                    <small class="color-silver">[{% trans '原始採集日期' %}] {{ row.verbatimEventDate }}</small>
+                    <small class="color-silver">[{% trans '原始調查日期' %}] {{ row.verbatimEventDate }}</small>
                   </p>
                 {% else %}
                   <p></p>
                 {% endif %}
               </li>
               <li>
-                <h3>{% trans '採集地' %}{% trans '：' %}</h3>
+                <h3>{% trans '地點' %}{% trans '：' %}</h3>
                 <p>{{ row.locality }}</p>
               </li>
               <li>
-                <h3>{% trans '保存方式' %}{% trans '：' %}</h3>
+                <h3>{% trans '典藏保存方式' %}{% trans '：' %}</h3>
                 <p>{{ row.preparations }}</p>
               </li>
               <li>
@@ -248,7 +248,7 @@
               </li>
               <li>
                 <h3 class="pres-flex">
-                  {% trans '授權狀況' %}<a href="/{{ LANGUAGE_CODE }}/qa?qa_id=29" target="_blank" class="d-flex">
+                  {% trans '資料授權標示或條款' %}<a href="/{{ LANGUAGE_CODE }}/qa?qa_id=29" target="_blank" class="d-flex">
                   <svg class="qmark d-flex-ai-c-jc-c" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-info-circle" viewBox="0 0 16 16">
                     <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16" />
                     <path d="m8.93 6.588-2.29.287-.082.38.45.083c.294.07.352.176.288.469l-.738 3.468c-.194.897.105 1.319.808 1.319.545 0 1.178-.252 1.465-.598l.088-.416c-.2.176-.492.246-.686.246-.275 0-.375-.193-.304-.533zM9 4.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0" />
@@ -262,11 +262,11 @@
               <p>{{ row.datasetName }}</p>
             </li>
             <li>
-              <h3>{% trans '資料集聯絡⼈' %}{% trans '：' %}</h3>
+              <h3>{% trans '資料集聯絡人' %}{% trans '：' %}</h3>
               <p>{{ row.resourceContacts }}</p>
             </li>
             <li>
-              <h3>{% trans '資料最後更新時間' %}{% trans '：' %}</h3>
+              <h3>{% trans '臺灣本地時區之資料更新時間' %}{% trans '：' %}</h3>
               <p>{{ row.modified }}</p>
             </li>
           </ul>
@@ -287,32 +287,32 @@
         </div>
         <ul class="inforall">
           <li>
-            <h3>{% trans '經度' %}{% trans '：' %}</h3>
+            <h3>{% trans '十進位經度' %}{% trans '：' %}</h3>
             {% if row.lon != None %}
               <p>{{ row.lon }}</p>
             {% elif row.lon == None and row.verbatimLongitude != None %}
               <p>
                 ---
                 <br>
-                <small class="color-silver">[{% trans '原始紀錄經度' %}]{{ row.verbatimLongitude }}</small>
+                <small class="color-silver">[{% trans '原始經度' %}]{{ row.verbatimLongitude }}</small>
               </p>
             {% else %}
               <p></p>
             {% endif %}
           </li>
           <li>
-            <h3>{% trans '坐標誤差（公尺）' %}{% trans '：' %}</h3>
+            <h3>{% trans '以公尺為單位的坐標誤差' %}{% trans '：' %}</h3>
             <p>{{ row.coordinateUncertaintyInMeters }}</p>
           </li>
           <li>
-            <h3>{% trans '緯度' %}{% trans '：' %}</h3>
+            <h3>{% trans '十進位緯度' %}{% trans '：' %}</h3>
             {% if row.lat != None %}
               <p>{{ row.lat }}</p>
             {% elif row.lat == None and row.verbatimLatitude != None %}
               <p>
                 ---
                 <br>
-                <small class="color-silver">[{% trans '原始紀錄緯度' %}]{{ row.verbatimLatitude }}</small>
+                <small class="color-silver">[{% trans '原始緯度' %}]{{ row.verbatimLatitude }}</small>
               </p>
             {% else %}
               <p></p>
@@ -323,12 +323,12 @@
             <p>{% trans row.dataGeneralizations %}</p>
           </li>
           <li>
-            <h3>{% trans '坐標系統' %}{% trans '：' %}</h3>
+            <h3>{% trans '原始坐標系統' %}{% trans '：' %}</h3>
             <p>{{ row.verbatimCoordinateSystem }}</p>
           </li>
         <li>
           <h3 class="pres-flex">
-            {% trans '縣市' %}<a href="/{{ LANGUAGE_CODE }}/qa?qa_id=32" target="_blank" class="d-flex">
+            {% trans '直轄市或省轄縣市' %}<a href="/{{ LANGUAGE_CODE }}/qa?qa_id=32" target="_blank" class="d-flex">
             <svg class="qmark d-flex-ai-c-jc-c" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-info-circle" viewBox="0 0 16 16">
               <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16" />
               <path d="m8.93 6.588-2.29.287-.082.38.45.083c.294.07.352.176.288.469l-.738 3.468c-.194.897.105 1.319.808 1.319.545 0 1.178-.252 1.465-.598l.088-.416c-.2.176-.492.246-.686.246-.275 0-.375-.193-.304-.533zM9 4.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0" />
@@ -339,7 +339,7 @@
       </li>
       <li>
         <h3 class="pres-flex">
-          {% trans '鄉鎮市區' %}<a href="/{{ LANGUAGE_CODE }}/qa?qa_id=32" target="_blank" class="d-flex">
+          {% trans '行政區' %}<a href="/{{ LANGUAGE_CODE }}/qa?qa_id=32" target="_blank" class="d-flex">
           <svg class="qmark d-flex-ai-c-jc-c" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-info-circle" viewBox="0 0 16 16">
             <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16" />
             <path d="m8.93 6.588-2.29.287-.082.38.45.083c.294.07.352.176.288.469l-.738 3.468c-.194.897.105 1.319.808 1.319.545 0 1.178-.252 1.465-.598l.088-.416c-.2.176-.492.246-.686.246-.275 0-.375-.193-.304-.533zM9 4.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0" />

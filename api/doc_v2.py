@@ -199,7 +199,7 @@ OCCURRENCE_FIELDS = [
     ('institutionID', _('典藏機構ID'), 'string', _('研究機構唯一識別碼，建議使用 ROR 或 GRSciColl 機構代碼。')),
     ('collectionCode', _('典藏代碼'), 'string', _('用於標示典藏或資料集的名稱、縮寫、代碼或首字母縮寫詞。')),
     ('collectionID', _('典藏ID'), 'string', _('典藏紀錄唯一識別碼，建議使用 GRSciColl 唯一識別碼。')),
-    ('locality', _('地區'), 'string', _('該筆紀錄的最小地點描述。')),
+    ('locality', _('地點'), 'string', _('該筆紀錄的最小地點描述。')),
     ('verbatimLongitude', _('原始經度'), 'string', _('來源提供的原始經度。公開 API 中如該筆紀錄經模糊化處理，本欄位為空值；限制型 API 為原始值。')),
     ('verbatimLatitude', _('原始緯度'), 'string', _('來源提供的原始緯度。公開 API 中如該筆紀錄經模糊化處理，本欄位為空值；限制型 API 為原始值。')),
     ('verbatimCoordinateSystem', _('原始坐標系統'), 'string', _('原始經度及原始緯度欄位使用之坐標系統（坐標格式）。')),
@@ -228,7 +228,7 @@ OCCURRENCE_FIELDS = [
     ('scientificNameID', _('校定物種學名編號'), 'string', _('校定物種學名於<a class="col_blue" href="https://taicol.tw" target="_blank">臺灣物種名錄（TaiCOL）</a>的學名編碼（<code>name_id</code>）。')),
     ('nameAccordingTo', _('校定學名來源依據'), 'string', _('校定物種學名的參考來源，如臺灣物種名錄的版本。')),
     ('taxonRank', _('鑑定層級'), 'string', _('採用的<a class="col_blue" href="https://taicol.tw" target="_blank">臺灣物種名錄（TaiCOL）</a>物種編號所對應的分類位階，請見<a class="col_blue" href="#vocab-area">控制詞彙列表</a>。')),
-    ('taxonGroup', _('生物類群'), 'string', _('採用的<a class="col_blue" href="https://taicol.tw" target="_blank">臺灣物種名錄（TaiCOL）</a>物種編號所對應的物種類群，請見<a class="col_blue" href="#vocab-area">控制詞彙列表</a>。')),
+    ('taxonGroup', _('物種類群（以分類區分）'), 'string', _('採用的<a class="col_blue" href="https://taicol.tw" target="_blank">臺灣物種名錄（TaiCOL）</a>物種編號所對應的物種類群，請見<a class="col_blue" href="#vocab-area">控制詞彙列表</a>。')),
     # 11/26：新增回傳欄位（API 與紀錄下載）
     ('taxonGroupByHabitat', _('物種類群（以棲地區分）'), 'string', _('採用的<a class="col_blue" href="https://taicol.tw" target="_blank">臺灣物種名錄（TaiCOL）</a>物種編號所對應的棲地類群，多值以「|」分隔（例：<code>terrestrial|freshwater</code>），請見<a class="col_blue" href="#vocab-area">控制詞彙列表</a>。')),
     ('sensitiveCategory', _('敏感層級'), 'string', _('依據生物多樣性敏感資料開放作業原則標準所列之敏感層級類別。')),

@@ -150,7 +150,7 @@
                                 <div class="input_item">
                                     <input name="taxonID"
                                            type="text"
-                                           placeholder='{% trans "TaiCOL物種編號" %}'
+                                           placeholder='{% trans "臺灣物種名錄物種編號" %}'
                                            value="" />
                                 </div>
                             </div>
@@ -158,7 +158,7 @@
                                 <div class="input_item">
                                     <input type="text"
                                            name="catalogNumber"
-                                           placeholder="{% trans '館藏號' %}"
+                                           placeholder="{% trans '典藏機構登錄號' %}"
                                            value="" />
                                 </div>
                                 <div class="input_item">
@@ -327,13 +327,13 @@
                                 <div class="input_item">
                                     <input name="recordedBy"
                                            type="text"
-                                           placeholder="{% trans '採集者' %}"
+                                           placeholder="{% trans '記錄者／採集者' %}"
                                            value="" />
                                 </div>
                                 <div class="input_item">
                                     <input name="preparations"
                                            type="text"
-                                           placeholder="{% trans '保存方式' %}"
+                                           placeholder="{% trans '典藏保存方式' %}"
                                            value="" />
                                 </div>
                             </div>
@@ -478,11 +478,11 @@
                 <ul class="catalist">
                     <li>
                         <input type="checkbox" class="chebox" id="col-vernacularName">
-                        <p>{% trans '中文名' %}</p>
+                        <p>{% trans '校定物種俗名' %}</p>
                     </li>
                     <li>
                         <input type="checkbox" class="chebox" id="col-scientificName">
-                        <p>{% trans '學名' %}</p>
+                        <p>{% trans '校定物種學名' %}</p>
                     </li>
                     <li>
                         <input type="checkbox" class="chebox" id="col-alternative_name_c">
@@ -498,19 +498,19 @@
                     </li>
                     <li>
                         <input type="checkbox" class="chebox" id="col-verbatimScientificName">
-                        <p>{% trans '來源資料庫使用學名' %}</p>
+                        <p>{% trans '原始鑑定物種學名' %}</p>
                     </li>
                     <li>
                         <input type="checkbox" class="chebox" id="col-verbatimVernacularName">
-                        <p>{% trans '來源資料庫使用中文名' %}</p>
+                        <p>{% trans '原始鑑定物種俗名' %}</p>
                     </li>
                     <li>
                         <input type="checkbox" class="chebox" id="col-verbatimIdentification">
-                        <p>{% trans '原始紀錄物種' %}</p>
+                        <p>{% trans '原始鑑定物種名稱' %}</p>
                     </li>
                     <li>
                         <input type="checkbox" class="chebox" id="col-partnerName">
-                        <p>{% trans '夥伴單位' %}</p>
+                        <p>{% trans '夥伴單位名稱' %}</p>
                     </li>
                     <li>
                         <input type="checkbox" class="chebox" id="col-sourceDatabase">
@@ -518,11 +518,11 @@
                     </li>
                     <li>
                         <input type="checkbox" class="chebox" id="col-taxonID">
-                        <p>{% trans 'TaiCOL物種編號' %}</p>
+                        <p>{% trans '臺灣物種名錄物種編號' %}</p>
                     </li>
                     <li>
-                        <input type="checkbox" class="chebox" id="col-collectionID">
-                        <p>{% trans '館藏號' %}</p>
+                        <input type="checkbox" class="chebox" id="col-catalogNumber">
+                        <p>{% trans '典藏機構登錄號' %}</p>
                     </li>
                     <li>
                         <input type="checkbox" class="chebox" id="col-taxonGroup">
@@ -542,31 +542,31 @@
                     </li>
                     <li>
                         <input type="checkbox" class="chebox" id="col-typeStatus">
-                        <p>{% trans '標本類型' %}</p>
+                        <p>{% trans '典藏模式/引證類型' %}</p>
                     </li>
                     <li>
                         <input type="checkbox" class="chebox" id="col-preparations">
-                        <p>{% trans '保存方式' %}</p>
+                        <p>{% trans '典藏保存方式' %}</p>
                     </li>
                     <li>
                         <input type="checkbox" class="chebox" id="col-verbatimEventDate">
-                        <p>{% trans '採集日期' %}</p>
+                        <p>{% trans '原始調查日期' %}</p>
                     </li>
                     <li>
                         <input type="checkbox" class="chebox" id="col-county">
-                        <p>{% trans '縣市' %}</p>
+                        <p>{% trans '直轄市或省轄縣市' %}</p>
                     </li>
                     <li>
                         <input type="checkbox" class="chebox" id="col-municipality">
-                        <p>{% trans '鄉鎮市區' %}</p>
+                        <p>{% trans '行政區' %}</p>
                     </li>
                     <li>
                         <input type="checkbox" class="chebox" id="col-locality">
-                        <p>{% trans '採集地' %}</p>
+                        <p>{% trans '地點' %}</p>
                     </li>
                     <li>
                         <input type="checkbox" class="chebox" id="col-recordedBy">
-                        <p>{% trans '採集者' %}</p>
+                        <p>{% trans '記錄者／採集者' %}</p>
                     </li>
                     <li>
                         <input type="checkbox" class="chebox" id="col-recordNumber">
@@ -582,23 +582,23 @@
                     </li>
                     <li>
                         <input type="checkbox" class="chebox" id="col-verbatimLongitude">
-                        <p>{% trans '經度' %}</p>
+                        <p>{% trans '原始經度' %}</p>
                     </li>
                     <li>
                         <input type="checkbox" class="chebox" id="col-verbatimLatitude">
-                        <p>{% trans '緯度' %}</p>
+                        <p>{% trans '原始緯度' %}</p>
                     </li>
                     <li>
                         <input type="checkbox" class="chebox" id="col-verbatimCoordinateSystem">
-                        <p>{% trans '坐標系統' %}</p>
+                        <p>{% trans '原始坐標系統' %}</p>
                     </li>
                     <li>
                         <input type="checkbox" class="chebox" id="col-verbatimSRS">
-                        <p>{% trans '空間參考系統' %}</p>
+                        <p>{% trans '原始大地基準' %}</p>
                     </li>
                     <li>
                         <input type="checkbox" class="chebox" id="col-coordinateUncertaintyInMeters">
-                        <p>{% trans '坐標誤差（公尺）' %}</p>
+                        <p>{% trans '以公尺為單位的坐標誤差' %}</p>
                     </li>
                     <li>
                         <input type="checkbox" class="chebox" id="col-dataGeneralizations">
@@ -614,11 +614,11 @@
                     </li>
                     <li>
                         <input type="checkbox" class="chebox" id="col-license">
-                        <p>{% trans '授權狀況' %}</p>
+                        <p>{% trans '資料授權標示或條款' %}</p>
                     </li>
                     <li>
                         <input type="checkbox" class="chebox" id="col-associatedMedia">
-                        <p>{% trans '多媒體' %}</p>
+                        <p>{% trans '關聯多媒體' %}</p>
                     </li>
                 </ul>
                 <button class="send_bt sendSelected">{% trans '確認' %}</button>

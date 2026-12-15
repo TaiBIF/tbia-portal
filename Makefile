@@ -31,3 +31,21 @@ prod-up:
 
 prod-down:
 	docker compose -f production.yml down
+
+stag-restart:
+	docker compose -f staging.yml restart web worker
+
+prod-restart:
+	docker compose -f production.yml restart web worker
+
+stag-restart-nginx:
+	docker compose -f staging.yml restart nginx-portal
+
+prod-restart-nginx:
+	docker compose -f production.yml restart nginx-portal
+
+stag-logs:
+	docker compose -f staging.yml logs -f --tail=100 web worker
+
+prod-logs:
+	docker compose -f production.yml logs -f --tail=100 web worker
