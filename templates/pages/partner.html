@@ -1,6 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 {% load i18n %}
+{% load tags %}
 {% block head %}
     <link href="/static/fontawesome-free-6.2.1/css/brands.min.css" rel="stylesheet" />
     <link href="/static/fontawesome-free-6.2.1/css/solid.min.css" rel="stylesheet" />
@@ -77,9 +78,9 @@
                         </h3>
                         <p>
                             {% if LANGUAGE_CODE == 'en-us' and i.description_en != None %}
-                                {{ i.description_en|safe }}
+                                {{ i.description_en|safe_html }}
                             {% else %}
-                                {{ i.description|safe }}
+                                {{ i.description|safe_html }}
                             {% endif %}
                         </p>
                     </div>

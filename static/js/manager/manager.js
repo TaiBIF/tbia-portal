@@ -123,7 +123,7 @@ $(document).ready(function () {
                     location.reload()
                 })
                 .fail(function (xhr, status, errorThrown) {
-                    alert(gettext('發生未知錯誤！請聯絡管理員'))
+                    alert((xhr.responseJSON && xhr.responseJSON.message) || gettext('發生未知錯誤！請聯絡管理員'))
                     console.log('Error: ' + errorThrown + 'Status: ' + xhr.status)
                     $('.report-pop').addClass('d-none')
                 })

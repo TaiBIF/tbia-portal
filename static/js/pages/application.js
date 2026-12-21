@@ -163,7 +163,7 @@ function sendRequest() {
                 if (xhr.status == 504) {
                     alert(gettext('要求連線逾時'))
                 } else {
-                    alert(gettext('發生未知錯誤！請聯絡管理員'))
+                    alert((xhr.responseJSON && xhr.responseJSON.message) || gettext('發生未知錯誤！請聯絡管理員'))
                 }
                 console.log('Error: ' + errorThrown + 'Status: ' + xhr.status)
             })

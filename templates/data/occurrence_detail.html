@@ -60,15 +60,7 @@
           <input name="email" type="text" value="{{ request.user.email|default_if_none:'' }}">
         </div>
         {% if not user.is_authenticated %}
-          <div
-            class="g-recaptcha g-recaptcha-style d-none"
-            data-sitekey="6Ld1yBIiAAAAABc7fK4tpQvBb6QL4S32CHeFZbNZ"
-            data-theme="light" 
-            data-size="normal"
-            data-callback="validateCaptcha"
-            data-expired-callback="handleCaptchaExpired"
-            data-error-callback="handleCaptchaExpired">
-          </div>
+          <div class="cf-turnstile d-none" data-sitekey="{{ TURNSTILE_SITE_KEY }}" data-theme="light"></div>
         {% endif %}
         </form>
         <button class="send d-none">{% trans '確認送出' %}</button>

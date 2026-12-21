@@ -1,6 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 {% load i18n %}
+{% load tags %}
 {% block head %}
 {% endblock head %}
 {% block title %}
@@ -133,7 +134,7 @@
                 </div>
                 <div class="editor">
                     <p class="link-editor">{% trans '網站連結' %}</p>
-                    {{ n.content|safe }}
+                    {{ n.content|safe_html }}
                 </div>
             </div>
         </div>

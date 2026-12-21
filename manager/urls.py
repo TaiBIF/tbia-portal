@@ -3,6 +3,10 @@ from django.urls import path
 from . import views
 
 urlpatterns = [
+    # 敏感資料下載檔與含個資的上傳檔案（nginx 將這些路徑轉給 Django 檢查權限）
+    path('media/download/sensitive/<path:name>', views.private_media, {'folder': 'download/sensitive'}, name='sensitive_download_file'),
+    path('media/research_proposal/<path:name>', views.private_media, {'folder': 'research_proposal'}, name='research_proposal_file'),
+    path('media/sensitive_report/<path:name>', views.private_media, {'folder': 'sensitive_report'}, name='sensitive_report_file'),
     # 確認是否登入
     path('get_is_authenticated', views.get_is_authenticated, name='get_is_authenticated'),
     # 後台頁面

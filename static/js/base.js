@@ -30,6 +30,24 @@ function showLogin() {
   }
 }
 
+// 需登入才能下載的檔案（manager.views.private_media）：未登入會導到首頁並帶 login_next，
+// 登入後（含 Google 登入）回到同一網址，再自動下載
+$(function () {
+  let params = new URLSearchParams(window.location.search)
+  let next = params.get('login_next')
+  // 只接受指定的站內路徑，避免被用來導向其他網站
+  if (!next || next.includes('..') || !/^\/media\/(download\/sensitive|research_proposal|sensitive_report)\/[^\\]+$/.test(next)) return
+
+  if ($('input[name=is_authenticated]').val() == 'True') {
+    params.delete('login_next')
+    let query = params.toString()
+    history.replaceState(null, '', window.location.pathname + (query ? '?' + query : ''))
+    window.location.href = encodeURI(next).replace(/#/g, '%23').replace(/\?/g, '%3F')
+  } else {
+    showLogin()
+  }
+})
+
 // 背景更新通知
 function getCurrentNotif() {
   $.ajax({

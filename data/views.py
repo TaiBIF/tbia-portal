@@ -21,6 +21,8 @@ from datetime import datetime, timedelta
 from bson.objectid import ObjectId
 from conf.settings import  MEDIA_ROOT, SOLR_PREFIX, SOLR_TIMEOUT, RECORDS_URL, TW_GRID_URL
 from conf.utils import scheme
+from conf.decorators import login_post_required, system_admin_post_required
+from conf.uploads import PROPOSAL_EXTENSIONS, upload_error
 from data.utils import *
 from data.fields import SPECIES_DOWNLOAD_COLUMNS, SPECIES_DOWNLOAD_BOOL_COLUMNS, TAXA_TO_RECORD, to_v2_field
 from data.common_search import (
@@ -28,6 +30,7 @@ from data.common_search import (
 )
 from django.contrib import messages
 from django.urls import reverse
+from manager.permissions import can_review_response
 from manager.utils import check_due
 from django.shortcuts import render, redirect
 from django.db.models import Q, Max
@@ -125,6 +128,7 @@ def send_sensitive_request(request):
         return render(request, 'pages/application.html', {'query': query})
 
 
+@login_post_required
 def submit_sensitive_request(request):
     if request.method == 'POST':
         req_dict = dict(request.POST)
@@ -132,8 +136,10 @@ def submit_sensitive_request(request):
 
         file_name = ''
         if file := request.FILES.get('research_proposal'):
+            if error := upload_error(file, PROPOSAL_EXTENSIONS):
+                return JsonResponse({'status': 'fail', 'message': error}, status=400)
             fs = FileSystemStorage()
-            file_name = fs.save(f'research_proposal/' + file.name, file)
+            file_name = fs.save('research_proposal/' + fs.get_valid_name(file.name), file)  # 去除 # & 等會讓連結失效的字元
 
         for nq in (QUERY_REPLAY_EXCLUDE_KEYS | SENSITIVE_FORM_FIELDS):
             req_dict.pop(nq, None)
@@ -178,24 +184,29 @@ def submit_sensitive_request(request):
         return JsonResponse({"status": 'success'}, safe=False)
 
 
+@login_post_required
 def submit_sensitive_response(request):
-    if SensitiveDataResponse.objects.filter(id=request.POST.get('sdr_id')).exists():
-        sdr = SensitiveDataResponse.objects.get(id=request.POST.get('sdr_id'))
-        sdr.status = request.POST.get('status')
-        sdr.reviewer_name = request.POST.get('reviewer_name')
-        sdr.comment = request.POST.get('comment')
-        sdr.modified = timezone.now()  # 審核時間：check_stuck_tasks 用來計算「審核完成後多久仍未產出」
-        sdr.save()
+    sdr = SensitiveDataResponse.objects.filter(id=to_int(request.POST.get('sdr_id'))).first()
+    if not sdr or not can_review_response(request.user, sdr):
+        return JsonResponse({'status': 'fail', 'message': 'Permission denied'}, status=403)
+    if request.POST.get('status') not in ('pass', 'fail'):
+        return JsonResponse({'status': 'fail', 'message': 'Invalid parameters'}, status=400)
+    sdr.status = request.POST.get('status')
+    sdr.reviewer_name = request.POST.get('reviewer_name')
+    sdr.comment = request.POST.get('comment')
+    sdr.modified = timezone.now()  # 審核時間：check_stuck_tasks 用來計算「審核完成後多久仍未產出」
+    sdr.save()
+    query_id = sdr.query_id  # 以審核單的申請為準，不使用前端傳入的 query_id
 
     # 確認是不是最後一個單位審核, 如果是的話產生下載檔案
     # 若是機關委託計畫，排除已轉移給各單位審核的
-    if not SensitiveDataResponse.objects.filter(query_id=request.POST.get('query_id'),status='pending').exclude(is_transferred=True).exists():
-        query_id = request.POST.get('query_id')
+    if not SensitiveDataResponse.objects.filter(query_id=query_id,status='pending').exclude(is_transferred=True).exists():
         run_heavy(generate_sensitive_csv, query_id, scheme, request.get_host(), query_id=query_id)
 
     return JsonResponse({"status": 'success'}, safe=False)
 
 
+@system_admin_post_required
 def transfer_sensitive_response(request):
     # 原本的SensitiveDataResponse 改成is_transferred
     if request.method == 'POST':
@@ -257,6 +268,7 @@ def transfer_sensitive_response(request):
 
 
 
+@system_admin_post_required
 def partial_transfer_sensitive_response(request):
     if request.method == 'POST':
         query_id = request.POST.get('query_id')
@@ -503,8 +515,8 @@ def generate_sensitive_csv(query_id, scheme, host, delay_notice=False):
             if sq.status == 'pass':
                 links_zh, links_en = build_download_links_html(
                     scheme, host, 'sensitive', download_id, 'occurrence-area',
-                    extra_notes_zh=('*針對審核結果為「不通過」或「部分通過」之申請，系統仍將提供該部分資料之模糊化後版本',),
-                    extra_notes_en=("*For applications with a review result of 'Not Approved' or 'Partially Approved', the system will still provide a fuzzed version of the data.",)
+                    extra_notes_zh=('*下載前需先登入申請時使用的帳號', '*針對審核結果為「不通過」或「部分通過」之申請，系統仍將提供該部分資料之模糊化後版本',),
+                    extra_notes_en=("*Please log in with the account used for the application before downloading.", "*For applications with a review result of 'Not Approved' or 'Partially Approved', the system will still provide a fuzzed version of the data.",)
                 )
                 content += links_zh
                 content_en += links_en
@@ -2006,12 +2018,14 @@ def get_higher_taxa(request):
     taxon_id = request.GET.get('taxon_id','')
     ds = '[]'
     if keyword_str := request.GET.get('keyword','').strip():
-        keyword_str = process_text_variants(keyword_str)
+        # 跳脫後再放進正規表示式與 LIKE，避免使用者輸入被當成語法
+        keyword_like = re.sub(r'([\\%_])', r'\\\1', keyword_str)
+        keyword_str = process_text_variants(re.escape(keyword_str))
         # 中文搜尋包含 英文搜尋開頭為
         with connection.cursor() as cursor:
             query = """SELECT "taxonID", CONCAT_WS (' ',"accepted_name", CONCAT_WS(',', accepted_common_name_c, accepted_alternative_name_c)), "name",  name_status FROM data_name
             WHERE accepted_common_name_c ~ %s OR accepted_alternative_name_c ~ %s OR "name" ILIKE %s LIMIT 10 """
-            cursor.execute(query, (keyword_str, keyword_str, f'{keyword_str}%'))
+            cursor.execute(query, (keyword_str, keyword_str, f'{keyword_like}%'))
             results = cursor.fetchall()
             ds = pd.DataFrame(results, columns=['value','text','name','name_status'])
 

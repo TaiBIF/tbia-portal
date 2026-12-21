@@ -3,9 +3,11 @@ import re
 from typing import List, Dict
 from bs4 import BeautifulSoup
 from django import template
+from django.utils.html import escape
 from django.utils.safestring import mark_safe 
 from django.utils.translation import gettext
 from datetime import timedelta
+from conf.sanitize import sanitize_html, sanitize_italic
 from conf.utils import notif_map
 from pages.models import Notification
 from manager.models import User
@@ -104,7 +106,13 @@ def strip_html_tags_except_italic(html):
     for placeholder, original in italic_placeholders.items():
         text = text.replace(placeholder, original)
         
-    return text
+    return sanitize_italic(text)
+
+
+@register.filter
+def safe_html(html):
+    """取代 |safe：輸出後台編輯的 HTML 前先以白名單清理"""
+    return mark_safe(sanitize_html(html) or '')
 
 
 @register.simple_tag
@@ -131,7 +139,7 @@ def extract_text_summary(html, context_len=40):
     if not col_red_span:
         # 沒有就回傳純文字摘要（無高亮）
         text = soup.get_text(separator=' ', strip=True)
-        return text[:context_len * 2] + "..." if len(text) > context_len * 2 else text
+        return escape(text[:context_len * 2] + "..." if len(text) > context_len * 2 else text)
 
     # 取得該 span 的文字
     keyword = col_red_span.get_text(strip=True)
@@ -142,7 +150,7 @@ def extract_text_summary(html, context_len=40):
     # 找該文字在純文字中的位置
     keyword_pos = full_text.find(keyword)
     if keyword_pos == -1:
-        return full_text[:context_len * 2] + "..." if len(full_text) > context_len * 2 else full_text
+        return escape(full_text[:context_len * 2] + "..." if len(full_text) > context_len * 2 else full_text)
 
     # 前後字數範圍
     start = max(keyword_pos - context_len, 0)
@@ -151,8 +159,8 @@ def extract_text_summary(html, context_len=40):
     snippet_after = full_text[keyword_pos + len(keyword):end]
 
     # 重新組裝：保留 <span> 包裹的內容
-    keyword_html = f'<span class="col_red">{keyword}</span>'
-    result = snippet_before + keyword_html + snippet_after
+    keyword_html = f'<span class="col_red">{escape(keyword)}</span>'
+    result = escape(snippet_before) + keyword_html + escape(snippet_after)
 
     if end < len(full_text):
         result += "..."
@@ -196,7 +204,7 @@ def get_notif(user_id):
                   {is_read}
                   <div class="txtcont">
                     <p class="date">{created_8.strftime('%Y-%m-%d %H:%M:%S')}</p>
-                    <p>{gettext(n.get_type_display()).replace('0000', n.content)}</p>
+                    <p>{gettext(n.get_type_display()).replace('0000', escape(n.content or ''))}</p>
                   </div>
                 </li>
               """

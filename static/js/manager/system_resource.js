@@ -164,8 +164,8 @@ $(document).ready(function () {
                     $('#saveForm input[name=url]').val('')
                 }
             },
-            fail: function (xhr, status, errorThrown) {
-                alert(gettext('發生未知錯誤！請聯絡管理員'))
+            error: function (xhr, status, errorThrown) {
+                alert((xhr.responseJSON && xhr.responseJSON.message) || gettext('發生未知錯誤！請聯絡管理員'))
                 console.log('Error: ' + errorThrown + 'Status: ' + xhr.status)
             }
         })

@@ -1,8 +1,10 @@
 import math
 import secrets
 import pytz
-import subprocess
+import csv
+import io
 import os
+import zipfile
 import threading
 import shutil
 from conf.background import run_light, run_heavy
@@ -25,23 +27,62 @@ from django.core.mail import EmailMessage
 from django.contrib.auth.backends import ModelBackend
 from django.template.loader import render_to_string
 from django.utils import timezone, translation
-from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
+from django.urls import reverse
+from django.utils.http import content_disposition_header, urlsafe_base64_decode, urlsafe_base64_encode
 from django.utils.encoding import force_bytes, force_str 
 from django.utils.translation import gettext, get_language
 from django.utils.html import escape
-from django.http import JsonResponse, HttpResponse
-from django.views.decorators.csrf import csrf_exempt
+from django.http import FileResponse, Http404, JsonResponse, HttpResponse
 from django.db import connection, transaction
 from django.db.models import Q, Max, Sum 
 from conf.settings import env, MEDIA_ROOT, MEDIA_URL, SOLR_TIMEOUT, RECORDS_URL
 from conf.utils import scheme
+from conf.sanitize import sanitize_html
+from conf.uploads import DOCUMENT_EXTENSIONS, IMAGE_EXTENSIONS, upload_error
 from manager.utils import generate_token, check_due, clean_quill_html, get_sensitive_status, verify_turnstile
 from data.utils import solr_quote, ark_generator, sensitive_cols, if_raw_map, rights_holder_color_map, rights_holder_list, map_collection, map_occurrence, create_query_display, full_search_query_display, get_page_list, create_query_a, search_again_url, query_a_href, taxon_group_map_c, taxon_group_map_e, create_search_query, parse_query_string, build_query_string, to_int, to_source_database, source_database_aliases
 from api.v1_query import SENSITIVE_COLS_V1  # [V1-API-REMOVE] 舊格式下載檔的敏感欄位名稱
 from api.models import APIkey
-from conf.decorators import system_admin_post_required
+from conf.decorators import login_post_required, system_admin_post_required
+from manager.permissions import (
+    is_partner_member, is_request_reviewer, is_system_admin, owns_sensitive_query, partner_news_queryset,
+)
 from manager.models import *
 from pages.models import Keyword, Qa, Feedback, News, Notification, Resource, ResourceVersion, Link, SiteSetting
+
+
+def private_media(request, folder, name):
+    """敏感資料下載檔、研究計畫書與成果報告：不由 nginx 直接提供（見 portal.conf），限申請人本人與審核單位下載"""
+    # 未登入：導回首頁並跳出登入視窗，登入後自動下載（base.js 的 login_next）
+    if not request.user.is_authenticated:
+        return redirect(f"{reverse('index')}?{parse.urlencode({'login_next': f'{MEDIA_URL}{folder}/{name}'})}")
+
+    path = f'{folder}/{name}'
+    if folder == 'research_proposal':
+        query_ids = list(SensitiveDataRequest.objects.filter(research_proposal=path).values_list('query_id', flat=True))
+    elif folder == 'sensitive_report':
+        query_ids = list(SensitiveDataReport.objects.filter(file=path).values_list('query_id', flat=True))
+    else:  # download/sensitive/tbia_<query_id>.zip
+        m = re.fullmatch(r'tbia_(\w+)\.zip', name)
+        query_ids = list(SearchQuery.objects.filter(query_id=m.group(1), type='sensitive').values_list('query_id', flat=True)) if m else []
+    if not query_ids:
+        raise Http404
+    if not (any(owns_sensitive_query(request.user, q) for q in query_ids) or is_request_reviewer(request.user, query_ids)):
+        return HttpResponse(gettext('您的權限不足'), status=403, content_type='text/plain; charset=utf-8')
+    fs = FileSystemStorage()
+    if not fs.exists(path):
+        raise Http404
+
+    filename = os.path.basename(name)
+    if request.headers.get('X-Accel-Enabled'):
+        # 由 nginx 傳檔：下載檔可能很大，不佔用 gunicorn worker，也不受 60 秒 timeout 限制
+        response = HttpResponse(content_type='application/octet-stream')
+        response['Content-Disposition'] = content_disposition_header(True, filename)
+        response['X-Accel-Redirect'] = f'/protected-media/{quote(path)}'
+    else:
+        response = FileResponse(fs.open(path), as_attachment=True, filename=filename)  # 本機開發沒有 nginx
+    response['Cache-Control'] = 'private, no-store'
+    return response
 
 
 def _source_database_param(request, key='rights_holder'):
@@ -154,7 +195,8 @@ def send_feedback(request):
             return HttpResponse(json.dumps({'status': 'done'}), content_type='application/json')
 
         # Turnstile 驗證
-        if not verify_turnstile(request.POST.get('cf-turnstile-response')):
+        # 登入者的表單沒有驗證元件，不需驗證
+        if not request.user.is_authenticated and not verify_turnstile(request.POST.get('cf-turnstile-response')):
             return HttpResponse(json.dumps({'status': 'fail'}), content_type='application/json')
 
         partner_id = request.POST.get('partner_id')
@@ -179,9 +221,9 @@ def send_feedback(request):
             )
             content = nn.get_type_display().replace('0000', str(nn.content))
             content = content.replace("，請至後台查看", "")
-            content += f"<br><br><b>回饋者email：</b>{fb.email}"
+            content += f"<br><br><b>回饋者email：</b>{escape(fb.email or '')}"
             content += f"<br><b>回饋類型：</b>{Feedback.objects.get(id=fb.id).get_type_display()}"
-            content += f"<br><b>回饋內容：</b>{fb.content}"
+            content += f"<br><b>回饋內容：</b>{escape(fb.content or '')}"
             send_notification([u.id],content,'意見回饋通知')
 
         return JsonResponse({'status': 'success'}, safe=False)
@@ -193,25 +235,31 @@ def send_issue(request):
         email = request.POST.get('email')
         content = request.POST.get('content')
         url = request.POST.get('url')
-        type = int(request.POST.get('type'))
+        type = to_int(request.POST.get('type'))
 
         type_map = {
             2: '坐標錯誤',
             3: '其他'
         }
 
+        if type not in type_map:
+            return JsonResponse({'status': 'fail'}, status=400)
+        if not request.user.is_authenticated and not verify_turnstile(request.POST.get('cf-turnstile-response')):
+            return JsonResponse({'status': 'fail'}, status=400)
+
         # 寄通知給系統管理員
         for u in User.objects.filter(is_system_admin=True):
             email_content = f"有新的問題回報<br>"
             email_content += f"<br><b>問題類型：</b>{type_map[type]}"
-            email_content += f"<br><b>問題描述：</b>{content}"
-            email_content += f"<br><b>頁面連結：</b>{url}"
-            email_content += f"<br><b>回報者email：</b>{email}"
+            email_content += f"<br><b>問題描述：</b>{escape(content or '')}"
+            email_content += f"<br><b>頁面連結：</b>{escape(url or '')}"
+            email_content += f"<br><b>回報者email：</b>{escape(email or '')}"
             send_notification([u.id],email_content,'問題回報通知')
 
         return JsonResponse({'status': 'success'}, safe=False)
 
 
+@system_admin_post_required
 def update_feedback(request):
     if request.method == 'POST':
         current_id = request.POST.get('current_id')
@@ -704,12 +752,8 @@ def change_manager_page(request):
         total_page = math.ceil(News.objects.all().count() / 10)
 
     elif menu == 'news': # 
-        if request.user.is_partner_admin:
-            # 如果是單位管理者 -> 回傳所有
-            news_list = News.objects.filter(partner_id=request.user.partner_id).order_by('-modified')
-        else:
-            # 如果是單位帳號 -> 只回傳自己申請的
-            news_list = News.objects.filter(user_id=request.user).order_by('-modified')
+        # 單位管理者 -> 目前單位全部；單位帳號 -> 目前單位中自己申請的
+        news_list = partner_news_queryset(request.user).order_by('-modified')
         total_page = math.ceil(news_list.count()/10)
 
         for n in news_list[offset:offset+10]:
@@ -786,9 +830,10 @@ def manager(request):
     return render(request, 'manager/manager.html', {'menu': menu, 'from_google': from_google})
 
 
+@login_post_required
 def update_personal_info(request):
     if request.method == 'POST':
-        user = User.objects.get(email=request.POST.get('email'))
+        user = request.user
         user.name = request.POST.get('name')
         user.save()
         response = {'message': '修改完成'}
@@ -914,9 +959,8 @@ def send_reset_password(request):
             email = EmailMessage(subject=email_subject, body=email_body, from_email='TBIA <no-reply@tbiadata.tw>',to=[user.email])
 
             EmailThread(email).start()
-            return JsonResponse({"message": '已送出重設密碼信件'}, safe=False)
-        else:
-            return JsonResponse({"message": '輸入的Email錯誤'}, safe=False)
+        # 不論 email 是否存在都回相同訊息，避免被用來查詢誰有註冊
+        return JsonResponse({"message": '已送出重設密碼信件'}, safe=False)
 
 
 def verify_reset_password(request, uidb64, token):
@@ -928,30 +972,44 @@ def verify_reset_password(request, uidb64, token):
         user = None
 
     if user and generate_token.check_token(user, token):
-        request.session['email'] = user.email
+        # 不可使用 session['email']：register 會寫入未經驗證的 email
+        request.session['reset_password'] = {'uid': user.pk, 'at': timezone.now().timestamp()}
         return redirect(reset_password)
 
     return render(request, 'email/verification-fail.html', {"user": user})
 
 
+RESET_PASSWORD_SESSION_SECONDS = 30 * 60  # 點開重設信後，須在時限內送出新密碼
+
+
+def _reset_password_user(request):
+    """通過重設信 token 驗證（verify_reset_password）的使用者，沒有或逾時回 None"""
+    data = request.session.get('reset_password') or {}
+    if timezone.now().timestamp() - data.get('at', 0) > RESET_PASSWORD_SESSION_SECONDS:
+        return None
+    return User.objects.filter(pk=data.get('uid')).first()
+
+
 def reset_password(request):
-    email = request.session['email']
-    return render(request, 'manager/reset_password.html', {'email': email})
+    if not _reset_password_user(request):
+        return redirect('index')
+    return render(request, 'manager/reset_password.html')
 
 
 def reset_password_submit(request):
-    if request.method == 'POST':
-        email = request.POST.get('email')
-        password = request.POST.get('password')
-        if User.objects.filter(email=email).exists():
-            u = User.objects.filter(email=email).get()
-            u.set_password(password)
-            u.save()
-            response = {'status':'success', 'message': '重設密碼成功，請重新登入'}
-        else:
-            response = {'status':'fail', 'message': '發生未知錯誤！請聯絡管理員'}
+    if request.method != 'POST':
+        return JsonResponse({'status': 'fail', 'message': 'Method not allowed'}, status=405)
+    password = request.POST.get('password') or ''
+    u = _reset_password_user(request)
+    if u and len(password) >= 6:
+        u.set_password(password)
+        u.save()
+        request.session.pop('reset_password', None)
+        response = {'status':'success', 'message': '重設密碼成功，請重新登入'}
+    else:
+        response = {'status':'fail', 'message': '發生未知錯誤！請聯絡管理員'}
 
-        return HttpResponse(json.dumps(response), content_type='application/json')
+    return HttpResponse(json.dumps(response), content_type='application/json')
 
 
 def register(request):
@@ -987,7 +1045,9 @@ def register_success(request):
 
 
 def login_user(request):
-    if request.method == 'POST':
+    if request.method != 'POST':
+        return redirect('index')
+    else:
         # username是django用來登入的default
         
         # Turnstile 驗證
@@ -995,25 +1055,20 @@ def login_user(request):
             return HttpResponse(json.dumps({'status': 'fail'}), content_type='application/json')
 
         email = request.POST.get('email')
-        if User.objects.filter(email=email).exists():
-            username = User.objects.get(email=email).username
-            password = request.POST.get('password')
-            rememberme = request.POST.get('rememberme')
-            user = authenticate(request, username=username, password=password)
-            if user and user.is_email_verified:
-                if not rememberme:
-                    request.session.set_expiry(0)
-                login(request, user, backend='django.contrib.auth.backends.ModelBackend')
-                response = {'status':'success', 'message': ''}
-
-            if user and not user.is_email_verified:
-                response = {'status':'unverified', 'message': 'Email尚未驗證，請至信箱進行驗證'}
-
-            if not user:
-                response = {'status':'fail', 'message': '密碼錯誤，或此帳號停用'}
-
+        # email 不存在時也照樣驗證並回相同訊息，避免被用來查詢誰有註冊
+        username = User.objects.filter(email=email).values_list('username', flat=True).first() or email
+        password = request.POST.get('password')
+        rememberme = request.POST.get('rememberme')
+        user = authenticate(request, username=username, password=password)
+        if user and user.is_email_verified:
+            if not rememberme:
+                request.session.set_expiry(0)
+            login(request, user, backend='django.contrib.auth.backends.ModelBackend')
+            response = {'status':'success', 'message': ''}
+        elif user:
+            response = {'status':'unverified', 'message': 'Email尚未驗證，請至信箱進行驗證'}
         else:
-            response = {'status':'fail', 'message': '此Email不存在，請先註冊'}
+            response = {'status':'fail', 'message': '密碼錯誤，或此帳號停用'}
 
     return HttpResponse(json.dumps(response), content_type='application/json')
 
@@ -1025,16 +1080,23 @@ def logout_user(request):
     return redirect('index') # return to previous page
 
 
+@login_post_required
 def update_partner_info(request):
     if request.method == 'POST':
         # 先取得原本的dictionary
-        partner_id = request.POST.get('partner_id')
+        # 只能修改自己單位的資料
+        if not is_partner_member(request.user):
+            return JsonResponse({'status': 'fail', 'message': 'Permission denied'}, status=403)
+        partner_id = request.user.partner_id
         info = Partner.objects.get(id=partner_id).info
         new_info = []
         for l in range(len(info)):
             i = info[l]
             i['link'] = request.POST.get(f'link_{l}')
-            i['description'] = request.POST.get(f'description_{l}')
+            # 網址會放進前台的 href，不可是 javascript: 等可執行的連結（瀏覽器會忽略其中的空白與控制字元）
+            if re.sub(r'[\x00-\x20]', '', i['link'] or '').lower().startswith(('javascript:', 'data:', 'vbscript:')):
+                return JsonResponse({'message': '聯絡網址格式錯誤'}, safe=False)
+            i['description'] = request.POST.get(f'description_{l}')  # 輸出時才清理 HTML（partner.html 的 safe_html）
             i['description_en'] = request.POST.get(f'description_en_{l}')
             new_info.append(i)
         p = Partner.objects.get(id=partner_id)
@@ -1045,6 +1107,7 @@ def update_partner_info(request):
         return JsonResponse(response, safe=False)
 
 
+@system_admin_post_required
 def update_keywords(request):
     if request.method == 'POST':
         for i in range(3):
@@ -1056,13 +1119,19 @@ def update_keywords(request):
         return JsonResponse({"status": 'success'}, safe=False)
 
 
+@login_post_required
 def send_partner_request(request):
     if request.method == 'POST':
-        user_id = request.POST.get('user_id')
-        partner_id = request.POST.get('partner_id')
-        u = User.objects.get(id=user_id)
+        u = request.user
+        user_id = u.id
+        partner_id = to_int(request.POST.get('partner_id'))
+        # 已有單位（審核中或通過）須先撤回，否則會帶著原本的權限換到其他單位
+        if (u.partner_id and u.status in ('pending', 'pass')) or not Partner.objects.filter(id=partner_id).exists():
+            return JsonResponse({'status': 'fail', 'message': 'Invalid request'}, status=400)
         u.partner_id = partner_id
         u.status = 'pending'
+        u.is_partner_account = False
+        u.is_partner_admin = False
         u.save()
         # 寄送通知給系統管理員 & 單位管理員
         # type = 5
@@ -1078,8 +1147,9 @@ def send_partner_request(request):
         return JsonResponse(response, safe=False)
 
 
+@login_post_required
 def withdraw_partner_request(request):
-    user_id = request.POST.get('user_id')
+    user_id = request.user.id
 
     if User.objects.filter(id=user_id).exists():
         user = User.objects.get(id=user_id)
@@ -1110,9 +1180,10 @@ def partner_news(request):
     form = NewsForm()
     n = []
     if news_id := request.GET.get('news_id'):
-        if News.objects.filter(id=news_id).exists():
-            n = News.objects.get(id=news_id)
-            form.fields["content"].initial = n.content
+        n = partner_news_queryset(request.user).filter(id=news_id).first()
+        if not n:
+            return redirect('partner_news')
+        form.fields["content"].initial = n.content
 
     return render(request, 'manager/partner/news.html', {'form':form, 'menu': menu, 'n': n })
 
@@ -1321,16 +1392,19 @@ def get_request_detail(request):
     has_partial_transferred = False
     already_transfer_partners = []
 
-    if query_id := request.GET.get('query_id'):
+    query_id = request.GET.get('query_id')
+    if not query_id or not is_request_reviewer(request.user, [query_id]):
+        return JsonResponse({'status': 'fail', 'message': 'Permission denied'}, status=403)
+    else:
         if SensitiveDataRequest.objects.filter(query_id=query_id).exists():
             detail = SensitiveDataRequest.objects.filter(query_id=query_id).values()[0]
             detail['applicant_email'] = SearchQuery.objects.get(query_id=query_id).user.email
             detail['applicant_user_id'] = SearchQuery.objects.get(query_id=query_id).user.id
             
     if sdr_id := request.GET.get('sdr_id'):
-        if SensitiveDataResponse.objects.filter(id=sdr_id).exclude(is_transferred=True, partner_id__isnull=True).exists():
+        if SensitiveDataResponse.objects.filter(id=sdr_id, query_id=query_id).exclude(is_transferred=True, partner_id__isnull=True).exists():
 
-            review = SensitiveDataResponse.objects.filter(id=sdr_id).exclude(is_transferred=True, partner_id__isnull=True).values()[0]
+            review = SensitiveDataResponse.objects.filter(id=sdr_id, query_id=query_id).exclude(is_transferred=True, partner_id__isnull=True).values()[0]
 
         # 列出所有相關的partner
         # 有可能之前只有存秘書處 這邊要重新query所有的夥伴單位
@@ -2026,6 +2100,7 @@ def get_system_stat(request):
     return JsonResponse(response, safe=False)
 
 
+@system_admin_post_required
 def update_tbia_about(request):
     if request.method == 'POST':
         content = request.POST.get('about_content')
@@ -2044,7 +2119,7 @@ def system_news(request):
     n = []
     form = NewsForm()
     if news_id := request.GET.get('news_id'):
-        if News.objects.filter(id=news_id).exists():
+        if is_system_admin(request.user) and News.objects.filter(id=news_id).exists():
             n = News.objects.get(id=news_id)
             form.fields["content"].initial = n.content
 
@@ -2097,18 +2172,25 @@ def system_keyword(request):
 
 
 
+@login_post_required
 def submit_news(request):
     if request.method == 'POST':
         current_user = request.user
+        from_system = bool(request.POST.get('from_system'))
+        if not (is_system_admin(current_user) if from_system else is_partner_member(current_user)):
+            return JsonResponse({'status': 'fail', 'message': 'Permission denied'}, status=403)
         title = request.POST.get('title')
         type = request.POST.get('type')
         news_id = request.POST.get('news_id') if request.POST.get('news_id') else 0
-        status = request.POST.get('status','pending')
-        content = request.POST.get('content')
+        # 單位送出一律待審，只有系統管理員可以決定狀態
+        status = request.POST.get('status','pending') if from_system else 'pending'
+        if status not in dict(News.status_choice):
+            return JsonResponse({'status': 'fail', 'message': 'Invalid parameters'}, status=400)
+        content = request.POST.get('content') or ''
         tag = request.POST.get('tag')
 
         # 清理content
-        content = clean_quill_html(content)
+        content = sanitize_html(clean_quill_html(content))
 
         publish_date = request.POST.get('publish_date')
         lang = request.POST.get('news_lang')
@@ -2119,8 +2201,14 @@ def submit_news(request):
         else:
             partner_id = current_user.partner
 
+        # 單位只能修改 partner_news_queryset 範圍內的消息
+        if not from_system and News.objects.filter(id=news_id).exists() and not partner_news_queryset(current_user).filter(id=news_id).exists():
+            return JsonResponse({'status': 'fail', 'message': 'Permission denied'}, status=403)
+
         image_name = None
         if image := request.FILES.get('image'):
+            if error := upload_error(image, IMAGE_EXTENSIONS):
+                return HttpResponse(error, status=400, content_type='text/plain; charset=utf-8')
             fs = FileSystemStorage()
             image_name = fs.save(f'news/' + image.name, image)
 
@@ -2168,7 +2256,7 @@ def submit_news(request):
                                         data={'ark': f'ark:/{env("ARK_NAAN")}/{ark_obj.ark}', 
                                                 'naan': env("ARK_NAAN"),
                                                 'url': ark_url,
-                                                'shoulder': '/' + ark_obj.ark[:2]})
+                                                'shoulder': '/' + ark_obj.ark[:2]}, timeout=60)
 
         else:
 
@@ -2211,7 +2299,7 @@ def submit_news(request):
                                     data={'ark': f'ark:/{env("ARK_NAAN")}/{ark_obj.ark}', 
                                            'naan': env("ARK_NAAN"),
                                            'url': ark_url,
-                                           'shoulder': '/' + ark_obj.ark[:2]})
+                                           'shoulder': '/' + ark_obj.ark[:2]}, timeout=60)
 
         if request.POST.get('from_system'):
             if ori_status =='pending' and status in ['pass', 'fail']:
@@ -2252,14 +2340,10 @@ def submit_news(request):
 
 def withdraw_news(request):
     if news_id := request.GET.get('news_id'):
-        if user_id := request.user.id:
-            # 確認撤回的人是不是申請的人 或者單位管理者
-            if News.objects.filter(id=news_id).exists():
-                n = News.objects.get(id=news_id)
-                partner_id = n.partner_id
-                if n.user_id == user_id or User.objects.filter(is_partner_account=True,id=user_id,partner_id=partner_id).exists():
-                    n.status = 'withdraw'
-                    n.save()
+        if request.user.is_authenticated:
+            if n := partner_news_queryset(request.user).filter(id=news_id).first():
+                n.status = 'withdraw'
+                n.save()
             return redirect('partner_news')
         else:
             return JsonResponse({'message': '權限不足'}, safe=False)
@@ -2269,7 +2353,6 @@ def send_msg(msg):
     msg.send()
 
 
-@csrf_exempt
 def send_notification(user_list, content, title, content_en=None):
     try:
         email_list = []
@@ -2311,6 +2394,7 @@ def send_notification(user_list, content, title, content_en=None):
         return {"status": 'fail'}
 
 
+@login_post_required
 def update_user_status(request):
     if request.method == 'POST':
         status = request.POST.get('status')
@@ -2318,6 +2402,16 @@ def update_user_status(request):
         if User.objects.filter(id=request.POST.get('user_id')).exists():
             u = User.objects.get(id=request.POST.get('user_id'))
             partner_id = u.partner_id
+
+            # 系統管理員可改所有單位帳號；單位管理員只能改同單位的其他帳號
+            if not is_system_admin(request.user):
+                me = request.user
+                if (not me.is_partner_admin or not me.partner_id or partner_id != me.partner_id
+                        or u.id == me.id or u.is_system_admin):
+                    return JsonResponse({'status': 'fail', 'message': 'Permission denied'}, status=403)
+            if status not in ('pending', 'pass', 'fail') or (
+                    status == 'pass' and request.POST.get('role') not in ('is_partner_account', 'is_partner_admin')):
+                return JsonResponse({'status': 'fail', 'message': 'Invalid parameters'}, status=400)
             
             # 要確認是不是單位帳號是不是超過十個人 而且現在是要修改成pass (原本不是pass)
             if u.status != 'pass' and status == 'pass' and User.objects.filter(partner_id=partner_id,status='pass').count() >= 10:
@@ -2366,9 +2460,12 @@ def update_user_status(request):
         return JsonResponse({"status": 'success',"exceed_ten": exceed_ten}, safe=False)
 
 
+@system_admin_post_required
 def save_resource_file(request):
     response = {'file': None}
     if file := request.FILES.get('file'):
+        if error := upload_error(file, DOCUMENT_EXTENSIONS):
+            return JsonResponse({'status': 'fail', 'message': error}, status=400)
         fs = FileSystemStorage()
         file_name = fs.save(f'resources/' + file.name, file)
         response['url'] = file_name
@@ -2399,6 +2496,7 @@ def _insert_ark(ark_id, target_url):
             'url': target_url,
             'shoulder': '/' + ark_id[:2],
         },
+        timeout=60,
     )
     if r.status_code != 200:
         raise RuntimeError(f"ARK 註冊失敗（{r.status_code}）：{r.text[:200]}")
@@ -2416,6 +2514,7 @@ def _update_ark(ark_id, target_url):
             'ark': f'ark:/{env("ARK_NAAN")}/{ark_id}',
             'url': target_url,
         },
+        timeout=60,
     )
     if r.status_code != 200:
         raise RuntimeError(f"ARK 更新失敗（{r.status_code}）：{r.text[:200]}")
@@ -2506,6 +2605,7 @@ def _publish_version_arks(resource, new_version, base_ark, request):
             _insert_ark(ark_id, target)
 
 
+@system_admin_post_required
 def submit_resource(request):
     if request.method != 'POST':
         return JsonResponse({'success': False, 'error': 'POST only'}, status=405)
@@ -2584,6 +2684,7 @@ def submit_resource(request):
         return JsonResponse({'success': False, 'error': str(e)}, status=500)
 
 
+@system_admin_post_required
 def publish_new_resource_version(request):
     if request.method != 'POST':
         return JsonResponse({'success': False, 'error': 'POST only'}, status=405)
@@ -2698,9 +2799,10 @@ def get_resource_ark_table(request):
     return JsonResponse({'rows': rows})
 
 
+@system_admin_post_required
 def edit_link(request):
     if request.method == 'POST':
-        content = request.POST.get('content')
+        content = sanitize_html(request.POST.get('content'))
 
         if Link.objects.exists():
             n = Link.objects.all().first()
@@ -2718,16 +2820,22 @@ def get_news_content(request):
     response = {}
     response['content'] = ''
     news_id = request.GET.get('news_id')
-    if News.objects.filter(id=news_id).exists():
-        n = News.objects.get(id=news_id)
+    # 系統管理員可讀全部，單位帳號限 partner_news_queryset 範圍
+    news = News.objects.all() if is_system_admin(request.user) else partner_news_queryset(request.user)
+    if news_id and (n := news.filter(id=news_id).first()):
         response['content'] = n.content
     return JsonResponse(response, safe=False)
 
 
 # 文章裡面的圖片 
+@login_post_required
 def save_news_image(request):
+    if not (is_system_admin(request.user) or is_partner_member(request.user)):
+        return JsonResponse({'status': 'fail', 'message': 'Permission denied'}, status=403)
     image_name = ''
     if image := request.FILES.get('image'):
+        if error := upload_error(image, IMAGE_EXTENSIONS):
+            return JsonResponse({'status': 'fail', 'message': error}, status=400)
         fs = FileSystemStorage()
         image_name = fs.save(f'news/' + image.name, image)
     return JsonResponse({'data':{'url': image_name}}, safe=False)
@@ -2752,6 +2860,7 @@ def system_qa(request):
     return render(request, 'manager/system/qa.html', {'menu': menu, 'type_choice': type_choice, 'current_q': current_q})
 
 
+@system_admin_post_required
 def submit_qa(request):
     if request.method == 'POST':
         if request.POST.get('qa_id'):
@@ -2807,6 +2916,7 @@ def submit_qa(request):
         return redirect('system_qa')
 
 
+@system_admin_post_required
 def delete_qa(request):
     if request.method == 'POST':
         if qa_id := request.POST.get('qa_id'):
@@ -2885,7 +2995,6 @@ def generate_storage_csv(query_id, ark):
         csv_file_path = os.path.join(csv_folder, f'tbia_{query_id}.csv')
         zip_file_path = os.path.join(csv_folder, f'tbia_{query_id}.zip')
         storage_csv_folder = os.path.join(download_folder, 'storage')
-        storage_csv_file_path = os.path.join(storage_csv_folder, f'tbia_{ark}.csv')
         storage_zip_file_path = os.path.join(storage_csv_folder, f'tbia_{ark}.zip')
         # 有權限者的下載在產檔時已同時寫出公開版（同一次查詢；data.utils.solr_csv_to_zip public_zip_path），直接使用
         public_zip_file = os.path.join(download_folder, f'{sq.type}_public', f'tbia_{query_id}.zip')
@@ -2893,38 +3002,31 @@ def generate_storage_csv(query_id, ark):
             shutil.copyfile(public_zip_file, storage_zip_file_path)
             return
         # 沒有公開版（v2 之前產生的舊檔、或本來就是公開的檔案）：從檔案移除敏感欄位，v1 與 v2 的欄位名稱都要處理
-        # step 1 unzip
-        commands = f"cd {csv_folder}; unzip -o {zip_file_path}"
-        process = subprocess.Popen(commands, shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-        process.communicate()
-        # step 2 取得header
-        cols = pd.read_csv(csv_file_path, index_col=False, nrows=0).columns.tolist()
-        # v2 格式、沒有公開版、但下載者有權限（或敏感申請有單位通過）：檔案可能已併入原始值，無法還原成公開版，不可保存
-        if 'tbiaID' in cols and not any(c in cols for c in sensitive_cols):
-            if (sq.type == 'record' and if_raw_map(sq.user_id)) or (sq.type == 'sensitive' and get_sensitive_status(query_id) in ('通過', '部分通過')):
-                os.remove(csv_file_path)
-                raise RuntimeError(f'找不到公開版下載檔，無法永久保存：{query_id}')
-        # step 3 拿掉敏感欄位
-        sensitive_index = []
-        for ss in dict.fromkeys(list(sensitive_cols) + SENSITIVE_COLS_V1):
-            # 找到所有sensitive_cols的index位置 並一次移除
-            if ss in cols:
-                sensitive_index.append(cols.index(ss)+1)
-        if len(sensitive_index):
-            remaining_cols = [r for r in range(1, len(cols)+1)]
-            remaining_cols = [str(r) for r in remaining_cols if r not in sensitive_index]
-            commands = f"csvcut -c {(',').join(remaining_cols)} {csv_file_path} > {storage_csv_file_path}"
-            process = subprocess.Popen(commands, shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-            process.communicate()
-        # 如果沒有敏感欄位的話 則複製一份改存名字
-        else:
-            commands = "cp {} {}".format(csv_file_path, storage_csv_file_path)
-            process = subprocess.Popen(commands, shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-            process.communicate()
-        # step 4 & 5 壓縮 & 移除原本的csv檔案
-        commands = "zip -j {} {}; rm {} {}".format(storage_zip_file_path, storage_csv_file_path, csv_file_path, storage_csv_file_path)
-        process = subprocess.Popen(commands, shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-        process.communicate()
+        # 直接從 zip 逐列讀取、逐列寫入新的 zip，不解壓縮到磁碟
+        csv.field_size_limit(1 << 30)  # polygon 等欄位可能很長
+        tmp_path = f'{storage_zip_file_path}.tmp'
+        try:
+            with zipfile.ZipFile(zip_file_path) as src, src.open(os.path.basename(csv_file_path)) as raw:
+                reader = csv.reader(io.TextIOWrapper(raw, encoding='utf-8-sig', newline=''))
+                cols = next(reader)
+                # v2 格式、沒有公開版、但下載者有權限（或敏感申請有單位通過）：檔案可能已併入原始值，無法還原成公開版，不可保存
+                if 'tbiaID' in cols and not any(c in cols for c in sensitive_cols):
+                    if (sq.type == 'record' and if_raw_map(sq.user_id)) or (sq.type == 'sensitive' and get_sensitive_status(query_id) in ('通過', '部分通過')):
+                        raise RuntimeError(f'找不到公開版下載檔，無法永久保存：{query_id}')
+                # 拿掉敏感欄位
+                drop = set(sensitive_cols) | set(SENSITIVE_COLS_V1)
+                keep = [i for i, c in enumerate(cols) if c not in drop]
+                with zipfile.ZipFile(tmp_path, 'w', zipfile.ZIP_DEFLATED) as dst, \
+                        dst.open(f'tbia_{ark}.csv', 'w', force_zip64=True) as out, \
+                        io.TextIOWrapper(out, encoding='utf-8', newline='') as text:
+                    writer = csv.writer(text, lineterminator='\n')
+                    writer.writerow([cols[i] for i in keep])
+                    for row in reader:
+                        writer.writerow([row[i] if i < len(row) else '' for i in keep])
+            os.replace(tmp_path, storage_zip_file_path)
+        finally:
+            if os.path.exists(tmp_path):
+                os.remove(tmp_path)
 
 
 def get_temporal_stat(request):
@@ -3070,18 +3172,25 @@ def get_temporal_stat(request):
     return HttpResponse(json.dumps(resp), content_type='application/json')
 
 
+@login_post_required
 def submit_sensitive_report(request):
     if request.method == 'POST':
 
         query_id = request.POST.get('report_query_id')
         content = request.POST.get('report_content')
 
+        # 只能回報自己的申請
+        if not owns_sensitive_query(request.user, query_id):
+            return JsonResponse({'status': 'fail', 'message': 'Permission denied'}, status=403)
+
         # 儲存檔案 / 文字
         # 寄送email
         file_name = None
         if file := request.FILES.get('report_file'):
+            if error := upload_error(file, DOCUMENT_EXTENSIONS):
+                return JsonResponse({'status': 'fail', 'message': error}, status=400)
             fs = FileSystemStorage()
-            file_name = fs.save(f'sensitive_report/' + file.name, file)
+            file_name = fs.save('sensitive_report/' + fs.get_valid_name(file.name), file)  # 去除 # & 等會讓連結失效的字元
 
         if  SensitiveDataReport.objects.filter(query_id=query_id).exists():
             if file_name:
@@ -3103,9 +3212,9 @@ def submit_sensitive_report(request):
         您好：
         <br>
         <br>
-        敏感資料申請編號 {query_id} 已回報成果如下
+        敏感資料申請編號 {escape(query_id)} 已回報成果如下
         <br>
-        成果描述：{content}
+        成果描述：{escape(content or '')}
         <br>
         {f'成果檔案：<a href="{scheme}://{request.get_host()}/media/{file_name}" target="_blank">{scheme}://{request.get_host()}/media/{file_name}</a>' if file_name else ''}
         <br>
@@ -3134,6 +3243,7 @@ def submit_sensitive_report(request):
 
 
 # 包含申請人成果提供狀況的檔案下載
+@login_post_required
 def download_applicant_sensitive_report(request):
     translation.activate('zh-hant') # 強制使用中文
 
@@ -3148,6 +3258,9 @@ def download_applicant_sensitive_report(request):
         # 申請請求（一次撈出相關資料，避免每列各查一次）
         sensitive_query = list(SearchQuery.objects.filter(user_id=user_id, type='sensitive').select_related('user'))
         query_ids = [s.query_id for s in sensitive_query]
+        # 限系統管理員，或審核過此申請人申請案的單位
+        if not is_request_reviewer(request.user, query_ids):
+            return JsonResponse({'status': 'fail', 'message': 'Permission denied'}, status=403)
         reports = {r.query_id: r for r in SensitiveDataReport.objects.filter(query_id__in=query_ids)}
         details = {d.query_id: d for d in SensitiveDataRequest.objects.filter(query_id__in=query_ids)}
         rows = []
@@ -3335,8 +3448,8 @@ def sensitive_apply_info(request, query_id):
         view_only = False
         
         # TODO 目前以下是for秘書處審核的
-        if SensitiveDataResponse.objects.filter(id=sdr_id).exclude(is_transferred=True, partner_id__isnull=True).exists():
-            review = SensitiveDataResponse.objects.filter(id=sdr_id).exclude(is_transferred=True, partner_id__isnull=True).values()[0]
+        if SensitiveDataResponse.objects.filter(id=sdr_id, query_id=query_id).exclude(is_transferred=True, partner_id__isnull=True).exists():
+            review = SensitiveDataResponse.objects.filter(id=sdr_id, query_id=query_id).exclude(is_transferred=True, partner_id__isnull=True).values()[0]
 
         # 列出所有相關的partner
         # 有可能之前只有存秘書處 這邊要重新query所有的夥伴單位
@@ -3403,7 +3516,7 @@ def sensitive_apply_info(request, query_id):
                 <td>{}</td>
                 <td>{}</td>
                 <td>{}</td>
-            </tr>""".format(partner_name, sdr.reviewer_name,sdr.comment if sdr.comment else "", gettext(sdr.get_status_display())))
+            </tr>""".format(escape(partner_name), escape(sdr.reviewer_name), escape(sdr.comment or ""), gettext(sdr.get_status_display())))
 
     return render(request, 'manager/sensitive_apply_info.html', { 'is_self': is_self, 'is_partner': is_partner, 'is_system_admin': is_system_admin,
                                                                   'query': query_str, 'is_authenticated': is_authenticated, 'data_count': data_count,
@@ -3424,6 +3537,7 @@ def system_index_event(request):
     return render(request, 'manager/system/index_event.html', context)
 
 
+@system_admin_post_required
 def update_index_event(request):
     if request.method == 'POST':
         mapping = {
