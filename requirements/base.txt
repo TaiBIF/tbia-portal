@@ -21,4 +21,4 @@ django-q2==1.11.1
 nh3==0.3.8
 # 間接相依套件：鎖定修補版本（Trivy）
 oauthlib==4.0.1
-setuptools==80.9.0
+setuptools==84.2.1
