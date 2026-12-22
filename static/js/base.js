@@ -22,6 +22,8 @@ $(window).on('resize', function () {
 });
 
 function showLogin() {
+  // 一般開啟登入視窗時不顯示下載提示，只有 login_next 會在呼叫前打開
+  $('.login_pop .login_next_notice').addClass('d-none')
 
   if ($('input[name=is_authenticated]').val() != 'True') {
     $('.login_pop').removeClass('d-none');
@@ -45,6 +47,7 @@ $(function () {
     window.location.href = encodeURI(next).replace(/#/g, '%23').replace(/\?/g, '%3F')
   } else {
     showLogin()
+    $('.login_pop .login_next_notice').removeClass('d-none')
   }
 })
 

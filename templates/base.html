@@ -544,6 +544,8 @@
             <div class="right_cont">
               <div class="alcont_center">
                 <div class="titlegreen">{% trans '會員登入' %}</div>
+                <!--從需登入的下載連結進來時顯示（base.js 的 login_next）-->
+                <p class="login_next_notice d-none">{% trans '請先登入以下載檔案' %}</p>
                 <form id="loginForm">
                   {% csrf_token %}
                   <div class="input_item">

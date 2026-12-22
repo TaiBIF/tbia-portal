@@ -908,6 +908,9 @@ msgstr "Content"
 msgid "請先登入"
 msgstr "Please login first."
 
+msgid "請先登入以下載檔案"
+msgstr "Please log in to download the file."
+
 #: templates/manager/register_success.html:25
 msgid "驗證成功"
 msgstr "Email Verified."
