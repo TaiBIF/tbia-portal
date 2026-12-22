@@ -24,3 +24,22 @@ def system_admin_post_required(viewfunc):
             return JsonResponse({'status': 'fail', 'message': 'Permission denied'}, status=403)
         return viewfunc(request, *args, **kwargs)
     return _wrapped
+
+
+def _json_denied(message, status):
+    from django.http import JsonResponse
+    return JsonResponse({'status': 'fail', 'message': message}, status=status)
+
+
+def login_post_required(viewfunc):
+    """限登入 + POST（回 JSON，給 ajax 用）"""
+    from functools import wraps
+
+    @wraps(viewfunc)
+    def _wrapped(request, *args, **kwargs):
+        if request.method != 'POST':
+            return _json_denied('Method not allowed', 405)
+        if not request.user.is_authenticated:
+            return _json_denied('Permission denied', 403)
+        return viewfunc(request, *args, **kwargs)
+    return _wrapped

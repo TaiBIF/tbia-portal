@@ -10,6 +10,7 @@ from django.db.models import Q
 from data.utils import get_page_list, get_resource_cate
 from conf.settings import SOLR_PREFIX, env, SOLR_TIMEOUT, RECORDS_URL
 from conf.utils import notif_map, scheme
+from conf.sanitize import sanitize_html
 from pages.templatetags.tags import process_text_variants
 from pages.models import *
 from manager.models import Partner, About, Ark
@@ -180,7 +181,7 @@ def news_detail(request, news_id):
                 is_authorized = True
             elif u.id == n.user_id:
                 is_authorized = True
-            elif u.partner_id == n.partner_id:
+            elif u.partner_id and u.partner_id == n.partner_id and (u.is_partner_account or u.is_partner_admin):
                 is_authorized = True
                 
         return render(request, 'pages/news_detail.html', {'n': n, 'color': color, 'is_authorized': is_authorized, 'tags': tags, 'ark': ark, 'ark_href': ark_href})
@@ -290,7 +291,7 @@ def get_qa_list(request):
         for q in qa[offset:offset+limit]:
             ques = q.question_en if get_language() == 'en-us' and q.question_en else q.question
             ans = q.answer_en if get_language() == 'en-us' and q.answer_en else q.answer
-            qa_list.append({'question': ques, 'answer': ans, 'id': q.id})
+            qa_list.append({'question': sanitize_html(ques), 'answer': sanitize_html(ans), 'id': q.id})
         response['data'] = qa_list
         response['page_list'] = page_list
         response['current_page'] = current_page

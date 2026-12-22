@@ -76,7 +76,7 @@ services:
       - gateway
       - datahub
   nginx-portal:  # nginx to serve static files
-    image: nginx:1.26.0-alpine
+    image: nginx:1.28-alpine
     container_name: nginx-portal
     restart: always
     volumes:

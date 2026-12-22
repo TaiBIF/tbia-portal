@@ -1021,3 +1021,8 @@ div.count-1 {
 .logo_area, .cont_padbox, .left_area {
     overflow: visible !important;
 }
+
+/* 從需登入的下載連結進來時的登入提示 */
+.login_pop .login_next_notice {
+    color: #d0021b;
+}

@@ -22,6 +22,8 @@ $(window).on('resize', function () {
 });
 
 function showLogin() {
+  // 一般開啟登入視窗時不顯示下載提示，只有 login_next 會在呼叫前打開
+  $('.login_pop .login_next_notice').addClass('d-none')
 
   if ($('input[name=is_authenticated]').val() != 'True') {
     $('.login_pop').removeClass('d-none');
@@ -29,6 +31,33 @@ function showLogin() {
     $('.login_pop .login_area').removeClass('d-none')
   }
 }
+
+// 需登入才能下載的檔案（manager.views.private_media）：未登入會導到首頁並帶 login_next，
+// 登入後（含 Google 登入）回到同一網址，再自動下載
+$(function () {
+  let params = new URLSearchParams(window.location.search)
+  let next = params.get('login_next')
+  // 只接受指定的站內路徑，避免被用來導向其他網站
+  if (!next || next.includes('..') || !/^\/media\/(download\/sensitive|research_proposal|sensitive_report)\/[^\\]+$/.test(next)) return
+
+  if ($('input[name=is_authenticated]').val() == 'True' && params.get('denied')) {
+    // 目前帳號沒有權限：詢問是否登出並改用其他帳號
+    let email = $('input[name=login_email]').val() || ''
+    if (confirm(interpolate(gettext('目前登入的帳號 %s 沒有權限下載此檔案，要登出並改用其他帳號登入嗎？'), [email]))) {
+      window.location.href = '/logout?login_next=' + encodeURIComponent(next)
+    } else {
+      history.replaceState(null, '', window.location.pathname)
+    }
+  } else if ($('input[name=is_authenticated]').val() == 'True') {
+    params.delete('login_next')
+    let query = params.toString()
+    history.replaceState(null, '', window.location.pathname + (query ? '?' + query : ''))
+    window.location.href = encodeURI(next).replace(/#/g, '%23').replace(/\?/g, '%3F')
+  } else {
+    showLogin()
+    $('.login_pop .login_next_notice').removeClass('d-none')
+  }
+})
 
 // 背景更新通知
 function getCurrentNotif() {

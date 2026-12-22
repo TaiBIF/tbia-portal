@@ -48,13 +48,13 @@ $(function () {
 
         // 依照選擇的類型跳出說明文字
         $('#issue_message').html(issue_messages[res])
-        $('.issue-pop .content_area, .issue-pop .email_area, .issue-pop .send, .issue-pop .g-recaptcha').toggleClass('d-none', res === '1');
+        $('.issue-pop .content_area, .issue-pop .email_area, .issue-pop .send, .issue-pop .cf-turnstile').toggleClass('d-none', res === '1');
 
     })
 
     $('.issue-pop .send').on('click', function () {
 
-        if ((!$('input[name=is_authenticated]').val() && !window.has_grecaptcha) |
+        if ((!$('input[name=is_authenticated]').val() && !$('#issue_form [name="cf-turnstile-response"]').val()) |
             (!validateEmail($('#issue_form input[name=email]').val())) |
             (!$('#issue_form textarea[name=content]').val())) {
             alert(gettext('請完整填寫表格並檢查Email格式是否正確'))
@@ -62,17 +62,23 @@ $(function () {
 
             $.ajax({
                 url: "/send_issue",
-                data: $('#issue_form').serialize() + '&csrfmiddlewaretoken=' + $csrf_token + '&url=' + window.location.href,
+                data: $('#issue_form').serialize() + '&csrfmiddlewaretoken=' + $csrf_token + '&url=' + encodeURIComponent(window.location.href),
                 type: 'POST',
             })
                 .done(function (response) {
                     alert(gettext('謝謝您的回報！'))
                     $('.issue-pop').addClass('d-none')
+                    if (typeof turnstile !== 'undefined' && $('#issue_form .cf-turnstile').length) {
+                        turnstile.reset('#issue_form .cf-turnstile')
+                    }
                 })
                 .fail(function (xhr, status, errorThrown) {
                     alert(gettext('發生未知錯誤！請聯絡管理員'))
                     console.log('Error: ' + errorThrown + 'Status: ' + xhr.status)
                     $('.issue-pop').addClass('d-none')
+                    if (typeof turnstile !== 'undefined' && $('#issue_form .cf-turnstile').length) {
+                        turnstile.reset('#issue_form .cf-turnstile')
+                    }
                 })
 
         }

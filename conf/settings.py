@@ -99,6 +99,7 @@ SOCIALACCOUNT_PROVIDERS = {
         ],
         'AUTH_PARAMS': {
             'access_type': 'online',
+            'prompt': 'select_account',  # 每次都讓使用者選擇 Google 帳號，避免自動登入成另一個帳號
         }
     }
 }

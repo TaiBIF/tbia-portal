@@ -10,7 +10,7 @@ from conf.settings import env
 class TokenGenerator(PasswordResetTokenGenerator):
 
     def _make_hash_value(self, user, timestamp):
-        return six.text_type(user.pk)+six.text_type(timestamp)+six.text_type(user.is_email_verified)
+        return six.text_type(user.pk)+six.text_type(timestamp)+six.text_type(user.is_email_verified)+user.password  # 含密碼雜湊：改過密碼後，舊的重設連結即失效
 
 generate_token = TokenGenerator()
 

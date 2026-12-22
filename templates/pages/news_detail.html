@@ -1,6 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 {% load i18n %}
+{% load tags %}
 {% block style %}
     <link rel="stylesheet" type="text/css" href="{% static 'css/pages/news_detail.css' %}" />
     <link href="/static/fontawesome-free-6.2.1/css/brands.min.css" rel="stylesheet" />
@@ -71,7 +72,7 @@
                                         <img src="/media/{{ n.image }}">
                                     </div>
                                 {% endif %}
-                                <div class="ql-editor" id="content">{{ n.content|safe }}</div>
+                                <div class="ql-editor" id="content">{{ n.content|safe_html }}</div>
                             </div>
                         </div>
                     </div>
