@@ -1,5 +1,5 @@
 Django==5.2.20
-django-allauth[socialaccount]==65.16.0
+django-allauth[socialaccount]==65.23.2
 django-csp==4.0
 django-cors-headers==4.7.0
 django-environ==0.13.0
@@ -19,3 +19,6 @@ bson==0.5.10
 boto3==1.35.50
 django-q2==1.11.1
 nh3==0.3.8
+# 間接相依套件：鎖定修補版本（Trivy）
+oauthlib==4.0.1
+setuptools==80.9.0

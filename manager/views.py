@@ -28,7 +28,7 @@ from django.contrib.auth.backends import ModelBackend
 from django.template.loader import render_to_string
 from django.utils import timezone, translation
 from django.urls import reverse
-from django.utils.http import content_disposition_header, urlsafe_base64_decode, urlsafe_base64_encode
+from django.utils.http import content_disposition_header, url_has_allowed_host_and_scheme, urlsafe_base64_decode, urlsafe_base64_encode
 from django.utils.encoding import force_bytes, force_str 
 from django.utils.translation import gettext, get_language
 from django.utils.html import escape
@@ -858,6 +858,9 @@ def get_auth_callback(request):
         if k != 'next2':
             for kk in request.GET.getlist(k):
                 next2 += f'&{k}={kk}'
+    # 只允許站內網址，避免登入後被導到外部網站（釣魚）
+    if not url_has_allowed_host_and_scheme(next2, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
+        next2 = '/'
     if email := request.user.email:
         if User.objects.filter(email=email).exists():
             u = User.objects.filter(email=email).first()

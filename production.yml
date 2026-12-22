@@ -77,7 +77,7 @@ services:
       - gateway
       - datahub
   nginx-portal:
-    image: nginx:1.26.0-alpine
+    image: nginx:1.28-alpine
     container_name: nginx-portal
     restart: always
     volumes:

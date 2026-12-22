@@ -17,7 +17,9 @@ RUN apt-get update \
     && apt-get purge -y --auto-remove -o APT::AutoRemove::RecommendsImportant=false \
     && rm -rf /var/lib/apt/lists/*
 
-RUN curl -o /usr/local/bin/aws_signing_helper https://rolesanywhere.amazonaws.com/releases/1.1.1/X86_64/Linux/aws_signing_helper \
+# IAM Roles Anywhere credential helper；升級時一併更新 SHA256（見 AWS 文件的下載表）
+RUN curl -fsSL -o /usr/local/bin/aws_signing_helper https://rolesanywhere.amazonaws.com/releases/1.8.5/X86_64/Linux/Amzn2023/aws_signing_helper \
+    && echo "beec9ed1c492d93db809890f16713e3556353294b823c2184ad4e891f1b2b54d  /usr/local/bin/aws_signing_helper" | sha256sum -c - \
     && chmod +x /usr/local/bin/aws_signing_helper
 
 # timezone to Asia/Taipei
