@@ -1291,9 +1291,6 @@ function setTable(response, queryString, from, orderby, sort) {
     var table_title = document.createElement("tr");
     table_title.classList.add('table_title');
     let map_dict = response.map_dict;
-
-    console.log(response);
-    
     var function_td = document.createElement("td");
     var text = document.createTextNode(gettext('功能'));
     function_td.appendChild(text);

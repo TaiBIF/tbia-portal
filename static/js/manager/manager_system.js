@@ -1145,8 +1145,6 @@ $(document).ready(function () {
                 type: 'GET',
             })
             .done(function (response) {
-
-                console.log(response)
                 let ark_chart = $('#container-ark-stat').highcharts()
 
                 while (ark_chart.series.length) {
