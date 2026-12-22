@@ -911,6 +911,9 @@ msgstr "Please login first."
 msgid "請先登入以下載檔案"
 msgstr "Please log in to download the file."
 
+msgid "目前登入的帳號 %s 沒有權限下載此檔案，要登出並改用其他帳號登入嗎？"
+msgstr "The account %s does not have permission to download this file. Log out and sign in with another account?"
+
 #: templates/manager/register_success.html:25
 msgid "驗證成功"
 msgstr "Email Verified."

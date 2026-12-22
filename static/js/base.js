@@ -40,7 +40,15 @@ $(function () {
   // 只接受指定的站內路徑，避免被用來導向其他網站
   if (!next || next.includes('..') || !/^\/media\/(download\/sensitive|research_proposal|sensitive_report)\/[^\\]+$/.test(next)) return
 
-  if ($('input[name=is_authenticated]').val() == 'True') {
+  if ($('input[name=is_authenticated]').val() == 'True' && params.get('denied')) {
+    // 目前帳號沒有權限：詢問是否登出並改用其他帳號
+    let email = $('input[name=login_email]').val() || ''
+    if (confirm(interpolate(gettext('目前登入的帳號 %s 沒有權限下載此檔案，要登出並改用其他帳號登入嗎？'), [email]))) {
+      window.location.href = '/logout?login_next=' + encodeURIComponent(next)
+    } else {
+      history.replaceState(null, '', window.location.pathname)
+    }
+  } else if ($('input[name=is_authenticated]').val() == 'True') {
     params.delete('login_next')
     let query = params.toString()
     history.replaceState(null, '', window.location.pathname + (query ? '?' + query : ''))

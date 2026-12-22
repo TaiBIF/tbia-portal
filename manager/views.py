@@ -68,7 +68,8 @@ def private_media(request, folder, name):
     if not query_ids:
         raise Http404
     if not (any(owns_sensitive_query(request.user, q) for q in query_ids) or is_request_reviewer(request.user, query_ids)):
-        return HttpResponse(gettext('您的權限不足'), status=403, content_type='text/plain; charset=utf-8')
+        # 回首頁並詢問是否改用其他帳號登入（例如瀏覽器有多個 Google 帳號，登入到錯的帳號）
+        return redirect(f"{reverse('index')}?{parse.urlencode({'login_next': f'{MEDIA_URL}{folder}/{name}', 'denied': 1})}")
     fs = FileSystemStorage()
     if not fs.exists(path):
         raise Http404
@@ -1077,6 +1078,10 @@ def logout_user(request):
 
     logout(request)
 
+    # 從「權限不足，改用其他帳號登入」來的：登出後回首頁跳出登入視窗，登入後繼續下載
+    next_path = request.GET.get('login_next') or ''
+    if re.fullmatch(r'/media/(download/sensitive|research_proposal|sensitive_report)/[^\\]+', next_path) and '..' not in next_path:
+        return redirect(f"{reverse('index')}?{parse.urlencode({'login_next': next_path})}")
     return redirect('index') # return to previous page
 
 

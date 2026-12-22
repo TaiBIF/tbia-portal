@@ -666,7 +666,7 @@
         </div>
       </div>
     </div>
-    {% if user.is_authenticated %}<input type="hidden" value="{{ user.is_authenticated }}" name="is_authenticated">{% endif %}
+    {% if user.is_authenticated %}<input type="hidden" value="{{ user.is_authenticated }}" name="is_authenticated"><input type="hidden" value="{{ user.email }}" name="login_email">{% endif %}
   </body>
   <script src="{% static 'js/base.js' %}"></script>
   {% block script %}
