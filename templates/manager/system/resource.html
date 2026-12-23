@@ -10,12 +10,12 @@
     <script src="/static/highcharts/modules/export-data.js"></script>
     <script src="/static/highcharts/modules/accessibility.js"></script>
     <script src="/static/quill/quill.js"></script>
+    <script src="/static/quill-resize-module/resize.js"></script>
+    <script src="{% static 'js/manager/quill_editor.js' %}"></script>
 {% endblock head %}
 {% block style %}
     <link href="/static/quill/quill.snow.css" rel="stylesheet">
-    <script src="/static/quill-image-resize-module/image-resize.min.js"></script>
-    <link href="/static/quill-image-uploader/dist/quill.imageUploader.min.css" rel="stylesheet">
-    <script src="/static/quill-image-uploader/dist/quill.imageUploader.min.js"></script>
+    <link href="/static/quill-resize-module/resize.css" rel="stylesheet">
     <link rel="stylesheet" type="text/css" href="{% static 'css/manager/system_resource.css' %}" />
 {% endblock style %}
 {% block body %}

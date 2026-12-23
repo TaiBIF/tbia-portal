@@ -28,26 +28,13 @@ window.onpopstate = function (e) {
 
 (function () {
 
-    var toolbarOptions = [
-        [{ 'size': [] }],
-        ['bold', 'italic', 'underline', 'strike'],
-        [{ 'list': 'ordered' }, { 'list': 'bullet' }, { 'indent': '-1' }, { 'indent': '+1' }],
-        [{ 'align': [] }],
-        ['link', 'image', 'video'],
-    ]
-
-    var quill = new Quill('#editor', {
-        theme: 'snow', modules: {
-            'toolbar': toolbarOptions,
-        }
-
-    });
+    var quill = window.quill = createQuillEditor('#editor', { resize: true, uploadUrl: '/save_news_image' })
 
     $.ajax({
         url: `/get_link_content`,
         type: 'GET',
         success: function (response) {
-            quill.pasteHTML(response.content);
+            setQuillHtml(quill, response.content);
         }
     });
 
@@ -110,7 +97,7 @@ $(document).ready(function () {
     changePage(1, 'resource')
 
     $('.submitLink').on('click', function () {
-        $('#linkForm').append(`<textarea class="d-none" name="content">${$('.ql-editor').html()}</textarea>`)
+        $('#linkForm').append(`<textarea class="d-none" name="content">${quillToSavedHtml(quill)}</textarea>`)
         $('#linkForm').submit()
     })
 
