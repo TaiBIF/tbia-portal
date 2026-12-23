@@ -23,3 +23,16 @@ class DynamicCSPMiddleware(CSPMiddleware):
                 policy_parts.update[directive] = existing + list(sources)
 
         return policy_parts
+
+
+class PermissionsPolicyMiddleware:
+    """關閉網站用不到的瀏覽器功能（ZAP 10063）；需要時再從這裡開放"""
+    POLICY = 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()'
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        response = self.get_response(request)
+        response.setdefault('Permissions-Policy', self.POLICY)
+        return response

@@ -118,6 +118,7 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'conf.csp_middleware.DynamicCSPMiddleware',
+    'conf.csp_middleware.PermissionsPolicyMiddleware',
     'conf.solr_timeout_middleware.SolrTimeoutMiddleware',
 ]
 
@@ -269,7 +270,6 @@ CONTENT_SECURITY_POLICY = {
             "https://unpkg.com/leaflet@1.7.1/dist/leaflet.css",
             "https://fonts.googleapis.com/",
             "https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.css",
-            "https://cdn.quilljs.com/1.3.6/quill.snow.css",
             "https://unpkg.com/leaflet-gesture-handling@1.2.2/dist/leaflet-gesture-handling.min.css",
             "https://code.jquery.com/ui/1.14.1/themes/base/jquery-ui.css",
         ],
@@ -287,32 +287,25 @@ CONTENT_SECURITY_POLICY = {
         "font-src": [SELF, "https://fonts.googleapis.com/", "https://fonts.gstatic.com/"],
         "form-action": [SELF, "https://accounts.google.com/"],
         "frame-ancestors": [SELF],
+        "base-uri": [SELF],  # 不會回退到 default-src，需另外設定（ZAP 10055）
+        "object-src": ["'none'"],  # 不使用 Flash 等外掛
         "script-src": [
             SELF,
-            "https://www.google.com/recaptcha/api.js",
             "https://www.googletagmanager.com/",
             "https://www.google-analytics.com/",
             "https://platform.twitter.com/",
             "https://www.line-website.com/",
             "https://code.jquery.com/jquery-3.7.1.min.js",
             "https://cdn.datatables.net/v/dt/dt-1.12.1/datatables.min.js",
-            "https://code.highcharts.com/highcharts.js",
-            "https://code.highcharts.com/modules/exporting.js",
-            "https://code.highcharts.com/modules/export-data.js",
-            "https://code.highcharts.com/modules/accessibility.js",
-            "https://code.highcharts.com/modules/treemap.js",
-            "https://code.highcharts.com/modules/broken-axis.js",
             "https://unpkg.com/leaflet@1.7.1/dist/leaflet.js",
-            "data: http://www.w3.org/2000/svg",
             "https://www.gstatic.com/",
             "https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.js",
             "https://unpkg.com/@turf/turf@6/turf.min.js",
-            "https://cdn.quilljs.com/1.3.6/quill.js",
             "https://unpkg.com/terraformer@1.0.7/terraformer.js",
             "https://unpkg.com/terraformer-wkt-parser@1.1.2/terraformer-wkt-parser.js",
             "https://unpkg.com/leaflet-gesture-handling@1.2.2/dist/leaflet-gesture-handling.min.js",
             "https://code.jquery.com/ui/1.14.1/jquery-ui.js",
-            "https://challenges.cloudflare.com/"
+            "https://challenges.cloudflare.com/",
         ],
     }
 }
