@@ -118,6 +118,7 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'conf.csp_middleware.DynamicCSPMiddleware',
+    'conf.csp_middleware.PermissionsPolicyMiddleware',
     'conf.solr_timeout_middleware.SolrTimeoutMiddleware',
 ]
 
@@ -287,6 +288,8 @@ CONTENT_SECURITY_POLICY = {
         "font-src": [SELF, "https://fonts.googleapis.com/", "https://fonts.gstatic.com/"],
         "form-action": [SELF, "https://accounts.google.com/"],
         "frame-ancestors": [SELF],
+        "base-uri": [SELF],  # 不會回退到 default-src，需另外設定（ZAP 10055）
+        "object-src": ["'none'"],  # 不使用 Flash 等外掛
         "script-src": [
             SELF,
             "https://www.google.com/recaptcha/api.js",
