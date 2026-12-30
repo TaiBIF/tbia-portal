@@ -297,7 +297,7 @@ def occurrence(request):
                 final_response['status'] = {'code': 400, 'message': 'Invalid API key'}
                 return HttpResponse(json.dumps(final_response, default=str), content_type='application/json')
         else:
-            fq_list += create_search_query(req_dict=now_dict, get_raw_map=True)
+            fq_list += create_search_query(req_dict=now_dict, get_raw_map=False)
 
 
         query = { "query": "*:*",

@@ -905,7 +905,7 @@ def get_records(request): # 全站搜尋
         if key == 'sourceDatabase':
             value = to_source_database(value)
         limit = to_int(request.POST.get('limit'), -1)
-        page = to_int(request.POST.get('page'), 1)
+        page = min(max(to_int(request.POST.get('page'), 1), 1), 10001)  # offset 最多 100000
         user_id = request.user.id if request.user.id else 0
 
         if request.POST.get('orderby'):
@@ -1117,7 +1117,7 @@ def get_more_cards(request):
         card_class = request.POST.get('card_class', '')
         is_sub = request.POST.get('is_sub', '')
         offset = request.POST.get('offset', '')
-        offset = int(offset) if offset else offset
+        offset = min(max(to_int(offset), 0), 10000) if offset else offset
         if card_class not in ['.occ-card', '.col-card']:
             key = card_class.split('-')[1]
         else:
@@ -1148,7 +1148,7 @@ def get_conditional_dataset(request):
 
         total_count = 0
         req_dict = request.POST
-        limit = int(req_dict.get('limit', 10))
+        limit = min(max(to_int(req_dict.get('limit'), 10), 1), 100)  # 避免過大的 limit 撐爆 Solr
         
         # 安全防護：對 orderby 與 sort 進行白名單過濾
         orderby = req_dict.get('orderby', 'name')
@@ -1162,7 +1162,7 @@ def get_conditional_dataset(request):
         if sort not in {'asc', 'desc'}:
             sort = 'asc'
 
-        page = int(req_dict.get('page', 1))
+        page = max(to_int(req_dict.get('page'), 1), 1)
         offset = (page - 1) * limit
 
         # 初始化查詢條件列表與對應的參數列表
@@ -1716,7 +1716,7 @@ def get_conditional_records(request):
     if request.method == 'POST':
         req_dict = request.POST
 
-        limit = int(req_dict.get('limit', 10))
+        limit = min(max(to_int(req_dict.get('limit'), 10), 1), 100)  # 避免過大的 limit 撐爆 Solr
         orderby = req_dict.get('orderby', '')
         sort = req_dict.get('sort', 'asc')
         if sort not in ['asc', 'desc']:
@@ -1773,7 +1773,7 @@ def get_conditional_records(request):
                 # 未排序但沒用 name 搜尋 → 仍給一個穩定排序避免分頁亂序
                 solr_orderby = 'scientificName ' + (sort or 'asc')
 
-        page = int(req_dict.get('page', 1))
+        page = max(to_int(req_dict.get('page'), 1), 1)
 
         offset = (page-1)*limit
 

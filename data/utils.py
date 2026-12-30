@@ -531,6 +531,11 @@ def solr_csv_to_zip(queries, csv_file_path, zip_file_path, out_cols=None, public
                     public_writer = csv.writer(pub_out, lineterminator='\n')
                     public_writer.writerow(out_cols)
             for n, query in enumerate(queries):
+                # Solr 會依 limit 預留記憶體，先查實際筆數，避免用超大 limit 撐爆 heap
+                count_resp = requests.post(RECORDS_URL, data=json.dumps({**query, 'limit': 0}),
+                                           headers={'content-type': 'application/json'}, timeout=(10, SOLR_TIMEOUT_LONG))
+                count_resp.raise_for_status()
+                query = {**query, 'limit': max(count_resp.json()['response']['numFound'], 1)}
                 with requests.post(url, data=json.dumps(query), headers={'content-type': 'application/json'},
                                    stream=True, timeout=(10, SOLR_TIMEOUT_LONG)) as r:
                     r.raise_for_status()
